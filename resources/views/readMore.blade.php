@@ -3,23 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $news->title }} - TI Unpad News Hub</title>
     <link rel="stylesheet" href="{{ asset('css/admin/readMore.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
-    <header>
-        <div class="topbar"></div>
-        <div class="line"></div>
-        <h1>TI Unpad News Hub</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url('/news') }}" class = "active">NEWS</a></li>
-                <li><a href="{{ url('/search') }}">SEARCH</a></li>
-                <li><a href="{{ url('/contactUs') }}">CONTACT US</a></li>
-            </ul>
-        </nav>
-    </header>
+    @include('partials.navigation')
 
     <main>
         <article class="article-box">
@@ -28,7 +18,7 @@
             @if($news->image)
                 <img src="{{ asset('images/' . $news->image) }}" alt="{{ $news->title }}">
             @else
-                <img src="{{ asset('images/default-news.jpg') }}" alt="Default News Image">
+                <img src="{{ asset('images/default-news.jpg') }}" alt="Gambar Berita Default">
             @endif
             
             <div class="news-content">
@@ -36,7 +26,7 @@
             </div>
 
             <div class="author-box">
-                <p><b>Dibuat oleh:</b> {{ $news->user->userName ?? 'Unknown' }}</p>
+                <p><b>Dibuat oleh:</b> {{ $news->user->userName ?? 'Tidak Diketahui' }}</p>
                 <p><b>Tanggal:</b> {{ \Carbon\Carbon::parse($news->postDate)->format('d F Y H:i') }}</p>
             </div>
 
@@ -63,10 +53,10 @@
             </div>
 
             <!-- LOGIN REQUIRED POPUP -->
-            <div id="loginRequiredPopup" class="login-required-popup">
+            <div id="loginRequiredPopup" class="login-required-popup" style="display: none;">
                 <div class="login-required-box">
                     <h3>Login Diperlukan</h3>
-                    <p>Silakan login terlebih dahulu untuk dapat memberikan komentar, suka, atau share pada berita ini.</p>
+                    <p>Silakan login terlebih dahulu untuk dapat memberikan komentar pada berita ini.</p>
                     <div class="login-required-actions">
                         <button class="cancel" onclick="closeLoginRequiredPopup()">Nanti Saja</button>
                         <button class="login" onclick="redirectToLogin()">Login Sekarang</button>
@@ -96,7 +86,7 @@
             @if($activeComments->count() > 0)
                 @foreach($activeComments as $comment)
                 <div class="comment-item">
-                    <p class="comment-user">{{ $comment->user->userName ?? 'Unknown User' }}</p>
+                    <p class="comment-user">{{ $comment->user->userName ?? 'Pengguna Tidak Diketahui' }}</p>
                     <p class="comment-content">{{ $comment->content }}</p>
                     <p class="comment-date">{{ \Carbon\Carbon::parse($comment->date)->format('d F Y H:i') }}</p>
                 </div>
@@ -112,12 +102,8 @@
     <footer>@tiunpadnewshub@gmail.unpad.ac.id</footer>
 
     <script>
-        // Check if user is logged in (placeholder - implement based on your auth system)
-        function isUserLoggedIn() {
-            // This should be implemented based on your authentication system
-            // For now, return false to simulate non-logged in user
-            return false;
-        }
+        // Check if user is logged in from Laravel
+        const isUserLoggedIn = {{ Auth::check() ? 'true' : 'false' }};
 
         // Login required popup functions
         function showLoginRequiredPopup() {
@@ -129,12 +115,13 @@
         }
 
         function redirectToLogin() {
-            window.location.href = "{{ url('/user/login') }}";
+            const currentUrl = window.location.href;
+            window.location.href = "{{ route('login', ['redirect' => '']) }}" + encodeURIComponent(currentUrl);
         }
 
-        // Modified handler functions - SEMUA BUTTON BUTUH LOGIN
+        // Modified handler functions - CEK LOGIN SEBELUM KOMENTAR
         function handleLike(newsID) {
-            if (!isUserLoggedIn()) {
+            if (!isUserLoggedIn) {
                 showLoginRequiredPopup();
                 return;
             }
@@ -142,7 +129,7 @@
         }
 
         function handleShare(newsID) {
-            if (!isUserLoggedIn()) {
+            if (!isUserLoggedIn) {
                 showLoginRequiredPopup();
                 return;
             }
@@ -150,7 +137,7 @@
         }
 
         function handleComment() {
-            if (!isUserLoggedIn()) {
+            if (!isUserLoggedIn) {
                 showLoginRequiredPopup();
                 return;
             }
@@ -247,7 +234,14 @@
             document.getElementById('commentText').value = '';
         }
 
-        function submitComment(newsID) {
+        async function submitComment(newsID) {
+            // Double check login status
+            if (!isUserLoggedIn) {
+                closePopup();
+                showLoginRequiredPopup();
+                return;
+            }
+            
             const commentText = document.getElementById('commentText').value.trim();
             
             if (!commentText) {
@@ -255,8 +249,39 @@
                 return;
             }
 
-            alert('Komentar berhasil dikirim: ' + commentText);
+            try {
+                const response = await fetch(`/user/news/${newsID}/comment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        content: commentText 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Komentar berhasil dikirim!');
+                    closePopup();
+                    setTimeout(() => {
+                        location.reload();
+                    }, 500);
+                } else {
+                    if (data.message && data.message.includes('login') || data.message && data.message.includes('authenticated')) {
             closePopup();
+                        showLoginRequiredPopup();
+                    } else {
+                        alert('Error: ' + (data.message || 'Gagal mengirim komentar'));
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat mengirim komentar');
+            }
         }
 
         // Login popup script

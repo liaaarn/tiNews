@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>TI Unpad News Hub - User News</title>
     
     <link rel="stylesheet" href="{{ asset('css/news.css') }}" />
@@ -55,19 +56,7 @@
     </style>
   </head>
   <body>
-    <header>
-      <div class="topbar"></div>
-      <div class="line"></div>
-      <h1>TI Unpad News Hub</h1>
-      <nav>
-        <ul>
-          <li><a href="" class="active">NEWS</a></li>
-          <li><a href="{{ url('user/search') }}">SEARCH</a></li>
-          <li><a href="{{ url('user/account') }}">ACCOUNT</a></li>
-          <li><a href="{{ url('user/contactUs') }}">CONTACT US</a></li>
-        </ul>
-      </nav>
-    </header>
+    @include('partials.navigation')
 
     @foreach($newsChunks as $chunkIndex => $chunk)
       @php
@@ -98,7 +87,7 @@
             @if(isset($newsInChunk[$i]))
             <div class="sidebar-item">
               <a href="{{ url('/user/news/' . $newsInChunk[$i]->newsID) }}" class="sidebar-link">
-                <img src="{{ asset('images/' . $newsInChunk[$i]->image) }}" alt="Sidebar image" />
+                <img src="{{ asset('images/' . $newsInChunk[$i]->image) }}" alt="Gambar Sidebar" />
                 <div>
                   <h4>{{ Str::limit($newsInChunk[$i]->title, 60) }}</h4>
                   <p>{{ \Carbon\Carbon::parse($newsInChunk[$i]->postDate)->format('d F Y') }}</p>
@@ -126,7 +115,7 @@
             @if(isset($newsInChunk[$i]))
             <div class="sidebar-item2">
               <a href="{{ url('/user/news/' . $newsInChunk[$i]->newsID) }}" class="sidebar-link">
-                <img src="{{ asset('images/' . $newsInChunk[$i]->image) }}" alt="Sidebar image" />
+                <img src="{{ asset('images/' . $newsInChunk[$i]->image) }}" alt="Gambar Sidebar" />
                 <div>
                   <h4>{{ Str::limit($newsInChunk[$i]->title, 50) }}</h4>
                   <p>{{ \Carbon\Carbon::parse($newsInChunk[$i]->postDate)->format('d F Y') }}</p>

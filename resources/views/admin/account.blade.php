@@ -3,32 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Account</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Akun</title>
     <link rel="stylesheet" href="{{ asset('css/admin/account.css') }}" />
     
   </head>
   <body>
-    <div class="topbar"></div>
-    <div class="line"></div>
-
-    <header>
-      <h1 >TI Unpad News Hub</h1>
-      <nav>
-        <ul>
-            <li><a href="{{ url('admin/news') }}">NEWS</a></li>
-            <li><a href="{{ url('admin/search') }}">SEARCH</a></li>
-            <li class="manage-wrapper">
-            <a class="manage-button" id="manageButton">MANAGEMENT</a>
-             <div class="manage-popup" id="managePopup">
-                <a href="{{ url('admin/management/user') }}">User</a>
-                <a href="{{ url('admin/management/news') }}">News</a>
-                <a href="{{ url('admin/management/comments') }}">Comments</a>
-            </div>
-            </li>
-            <li><a href="" class="account">ACCOUNT</a></li>
-        </ul>
-      </nav>
-    </header>
+    @include('partials.admin_navigation')
 
     <div class="container">
       <main class="main-content">
@@ -36,20 +20,28 @@
           <div class="user-card">
             <div class="user-photo-section">
               <div class="user-photo">
-                <img src="../../images/kuceng.png" alt="Foto Profil" />
+                @if($user->photoProfile && file_exists(public_path('images/' . $user->photoProfile)))
+                  <img src="{{ asset('images/' . $user->photoProfile) }}" alt="Foto Profil" onerror="this.onerror=null; this.src='{{ asset('images/kuceng.png') }}';" />
+                @else
+                  <img src="{{ asset('images/kuceng.png') }}" alt="Foto Profil" onerror="this.style.display='none';" />
+                @endif
               </div>
-              <p class="user-id">A0001</p>
+              <p class="user-id">A{{ str_pad($user->userID, 4, '0', STR_PAD_LEFT) }}</p>
             </div>
             <div class="user-info">
-              <h2>Hi, Admin (Nama Admin)!</h2>
-              <p>Nadya Happy Siahaan</p>
-              <p>1 Januari 2006</p>
-              <p>nadya@example.com</p>
-              <p>Bandung, Indonesia</p>
+              <h2>Halo, Admin {{ $user->userName ?? 'Admin' }}!</h2>
+              <p>{{ $user->userName ?? '' }}</p>
+              @if($user->birthDate)
+                <p>{{ \Carbon\Carbon::parse($user->birthDate)->format('d F Y') }}</p>
+              @else
+                <p></p>
+              @endif
+              <p>{{ $user->email ?? '' }}</p>
+              <p>{{ $user->address ?? '' }}</p>
             </div>
             <div class="button-group">
-              <button class="edit-button">Edit</button>
-              <button class="logout-button" id="logoutBtn">Logout</button>
+              <button class="edit-button" id="editBtn">Ubah</button>
+              <button class="logout-button" id="logoutBtn">Keluar</button>
             </div>
           </div>
           <button class="add-news-button" id="addNewsBtn">Tambahkan berita</button>
@@ -57,44 +49,19 @@
           <h3 class="section-title">Berita yang diunggah:</h3>
 
           <div class="search-results">
+            @if(isset($userNews) && $userNews->count() > 0)
+              @foreach($userNews as $newsItem)
             <div class="card">
-              <h4>
-                AI di Dunia Pendidikan: Mahasiswa Indonesia Kembangkan Aplikasi
-                Belajar Otomatis
-              </h4>
-              <p>
-                Berita tentang inovasi mahasiswa dalam menciptakan aplikasi
-                berbasis AI yang dapat merangkum materi kuliah dan menyediakan
-                kuis interaktif.
-              </p>
-              <a href="{{ url('admin/readMore') }}">read more</a>
+                  <h4>{{ $newsItem->title }}</h4>
+                  <p>{{ Str::limit(strip_tags($newsItem->konten), 150, '...') }}</p>
+                  <a href="{{ url('/admin/news/' . $newsItem->newsID) }}">baca selengkapnya</a>
             </div>
-
+              @endforeach
+            @else
             <div class="card">
-              <h4>
-                Revolusi Industri 4.0: Peran AI dalam Otomatisasi Pekerjaan dan
-                Tantangannya
-              </h4>
-              <p>
-                Liputan mendalam mengenai bagaimana AI memengaruhi berbagai
-                sektor industri, termasuk potensi efisiensi dan risiko
-                pengurangan lapangan kerja...
-              </p>
-              <a href="#">read more</a>
+                <p>Belum ada berita yang diunggah.</p>
             </div>
-
-            <div class="card">
-              <h4>
-                AI dan Kreativitas: Dari Musik Hingga Seni Digital, Mesin Kini
-                Bisa Berkarya
-              </h4>
-              <p>
-                Artikel tentang perkembangan AI di bidang seni, mulai dari
-                pembuatan musik, ilustrasi digital, hingga film pendek yang
-                dihasilkan oleh algoritma.
-              </p>
-              <a href="#">read more</a>
-            </div>
+            @endif
           </div>
         </section>
       </main>
@@ -104,5 +71,18 @@
 
     <script src="{{ asset('js/admin/account.js') }}"></script>
     <script src="{{ asset('js/admin/news.js') }}"></script>
+    
+    <script>
+      // Prevent cache issues - force fresh page load
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+          window.location.reload(true);
+        }
+      });
+      
+      if (window.performance && window.performance.navigation.type === 2) {
+        window.location.reload(true);
+      }
+    </script>
   </body>
 </html>

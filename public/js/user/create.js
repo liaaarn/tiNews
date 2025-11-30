@@ -32,7 +32,7 @@ document
                     errorMessage.textContent = messages.join(" | ");
                 } else {
                     errorMessage.textContent =
-                        result.message || "Create account gagal.";
+                        result.message || "Gagal membuat akun.";
                 }
                 return;
             }

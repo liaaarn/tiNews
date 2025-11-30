@@ -1,48 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Ubah Profil</title>
     <link rel="stylesheet" href="{{ asset('css/user/editProfile.css') }}">
 </head>
 <body>
-    <div class="topbar"></div>
-    <div class="line"></div>
-
-    <header>
-      <h1 >TI Unpad News Hub</h1>
-      <nav>
-        <ul>
-          <li><a href="{{ url('user/news') }}">NEWS</a></li>
-          <li><a href="{{ url('user/search') }}">SEARCH</a></li>
-          <li><a href="{ url('user/account') }}" class="account">ACCOUNT</a></li>
-          <li><a href="{{ url('user/contactUs') }}">CONTACT US</a></li>
-        </ul>
-      </nav>
-    </header>
+    @include('partials.navigation')
 
     <div class="container">
         <div class="profile-pic">
-            <h2>Edit Profile</h2>
-            <div class="avatar"></div>
-            <a href="#" class="edit-photo">Edit photo</a>
+            <h2>Ubah Profil</h2>
+            <div class="avatar">
+                @if($user->photoProfile)
+                    <img src="{{ asset('images/' . $user->photoProfile) }}" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                @else
+                    <div style="width: 100%; height: 100%; background: #ddd; border-radius: 50%;"></div>
+                @endif
+            </div>
+            <label for="photoProfile" class="edit-photo" style="cursor: pointer;">Ubah foto</label>
         </div>
 
-        <form class="profile-form">
-            <label for="name">Username:</label>
-            <input type="text" id="name" name="name" />
+        <form class="profile-form" id="editProfileForm" enctype="multipart/form-data">
+            <input type="file" id="photoProfile" name="photoProfile" accept="image/*" style="display: none;" />
+            <label for="userName">Nama Pengguna:</label>
+            <input type="text" id="userName" name="userName" value="{{ $user->userName ?? '' }}" required />
 
-            <label for="dob">Date of Birth:</label>
-            <input type="date" id="dob" name="dob" />
+            <label for="birthDate">Tanggal Lahir:</label>
+            <input type="date" id="birthDate" name="birthDate" value="{{ $user->birthDate ? \Carbon\Carbon::parse($user->birthDate)->format('Y-m-d') : '' }}" />
 
             <label for="email">Email:</label>
-            <input type="email" id="email" name="email" />
+            <input type="email" id="email" name="email" value="{{ $user->email ?? '' }}" required />
 
-            <label for="address">Address:</label>
-            <textarea id="address" name="address"></textarea>
+            <label for="address">Alamat:</label>
+            <textarea id="address" name="address">{{ $user->address ?? '' }}</textarea>
 
-            <button type="submit" id="submitBtn">Submit</button>
+            <button type="submit" id="submitBtn">Simpan</button>
+            <p id="errorMessage" style="color:red; margin-top:10px; display:none;"></p>
         </form>
     </div>
 

@@ -1,20 +1,16 @@
 
--- 2. Tabel Admin
-CREATE TABLE Admin (
-    adminID INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(30) NOT NULL UNIQUE,
-    password VARCHAR(30) NOT NULL
-);
 
 -- 3. Tabel User
-CREATE TABLE User (
+CREATE TABLE Users (
     userID INT AUTO_INCREMENT PRIMARY KEY,
     userName VARCHAR(30) NOT NULL UNIQUE,
-    password VARCHAR(30) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     photoProfile VARCHAR(255),       -- simpan link/path gambar
     birthDate DATE,
-    address VARCHAR(255)
+    address VARCHAR(255),
+    role ENUM('user', 'admin') DEFAULT 'user',
+    remember_token VARCHAR(100) DEFAULT NULL
 );
 
 -- 4. Tabel News
@@ -28,9 +24,10 @@ CREATE TABLE News (
     postDate DATETIME DEFAULT CURRENT_TIMESTAMP,
     likes INT DEFAULT 0,
     share INT DEFAULT 0,
+    status ENUM('approved','waiting','published','rejected') DEFAULT 'waiting',
     
     CONSTRAINT fk_news_user FOREIGN KEY (userID)
-        REFERENCES User(userID)
+        REFERENCES Users(userID)
         ON UPDATE CASCADE ON DELETE CASCADE
 );
 
@@ -50,42 +47,33 @@ CREATE TABLE Comments (
         ON UPDATE CASCADE ON DELETE CASCADE,
         
     CONSTRAINT fk_comments_user FOREIGN KEY (userID)
-        REFERENCES User(userID)
+        REFERENCES Users(userID)
         ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 
-    -- 1. Admin (3 data)
-    INSERT INTO Admin (username, password) VALUES
-    ('budi_admin', 'BudiSecure!123'),
-    ('sari_admin', 'SariPass@2025'),
-    ('agus_admin', 'Agus#Admin2025');
+   
 
     -- 2. User (20 data) - dengan userID Usampai U020
-    INSERT INTO User (username, password, email,  photoProfile, birthDate, address) VALUES
-    ('Administrator', 'Admin123!', 'useradmin@mail.com', 'admin.jpg', '2000-01-15', 'Jl. Merdeka No.1, Bandung'),
-    ('Yudi Setiawan', 'YudiPass1', 'yudi.setiawan@mail.com', 'yudi.jpg', '1999-05-20', 'Jl. Pahlawan No.2, Bandung'),
-    ('Rina Kurnia', 'Rina@2025', 'rina.kurnia@mail.com', 'rina.jpg', '2001-08-10', 'Jl. Asia Afrika No.3, Bandung'),
-    ('Dedi Firmansyah', 'Dedi*123', 'dedi.firmansyah@mail.com', 'dedi.jpg', '1998-12-05', 'Jl. Braga No.4, Bandung'),
-    ('Siti Lestari', 'Siti098', 'siti.lestari@mail.com', 'siti.jpg', '2002-03-22', 'Jl. Dago No.5, Bandung'),
-    ('Fajar Nugraha', 'Fajar@99', 'fajar.nugraha@mail.com', 'fajar.jpg', '2000-06-10', 'Jl. Sukajadi No.6, Bandung'),
-    ('Maya Wulandari', 'MayaPass', 'maya.wulandari@mail.com', 'maya.jpg', '1999-11-30', 'Jl. Antapani No.7, Bandung'),
-    ('Rizky Ramadhan', 'Rizky123', 'rizky.ramadhan@mail.com', 'rizky.jpg', '2001-07-14', 'Jl. Cihampelas No.8, Bandung'),
-    ('Intan Permata', 'Intan@321', 'intan.permata@mail.com', 'intan.jpg', '2002-02-25', 'Jl. Setiabudi No.9, Bandung'),
-    ( 'Taufik Hidayat', 'Taufik_45', 'taufik.hidayat@mail.com', 'taufik.jpg', '2000-09-09', 'Jl. Buah Batu No.10, Bandung'),
-    ( 'Lina Marlina', 'Lina777', 'lina.marlina@mail.com', 'lina.jpg', '1998-03-05', 'Jl. Batununggal No.11, Bandung'),
-    ( 'Arif Susanto', 'ArifPwd', 'arif.susanto@mail.com', 'arif.jpg', '2001-01-12', 'Jl. Lengkong No.12, Bandung'),
-    ( 'Nurul Aini', 'Nurul2025', 'nurul.aini@mail.com', 'nurul.jpg', '2000-04-04', 'Jl. Riau No.13, Bandung'),
-    ( 'Galih Saputra', 'Galih#pass', 'galih.saputra@mail.com', 'galih.jpg', '1999-08-18', 'Jl. Aceh No.14, Bandung'),
-    ( 'Dewi Anggraini', 'DewiPwd', 'dewi.anggraini@mail.com', 'dewi.jpg', '2002-12-20', 'Jl. Asia Afrika No.15, Bandung'),
-    ( 'Randy Prakoso', 'Randy2025', 'randy.prakoso@mail.com', 'randy.jpg', '2000-05-27', 'Jl. Ciumbuleuit No.16, Bandung'),
-    ( 'Fitri Handayani', 'FitriPwd', 'fitri.handayani@mail.com', 'fitri.jpg', '2001-10-01', 'Jl. Cibiru No.17, Bandung'),
-    ( 'Bambang Santoso', 'BambangPass', 'bambang.santoso@mail.com', 'bambang.jpg', '1998-06-15', 'Jl. Pasirkaliki No.18, Bandung'),
-    ( 'Rosa Amelia', 'RosaPwd', 'rosa.amelia@mail.com', 'rosa.jpg', '2002-07-19', 'Jl. Soekarno Hatta No.19, Bandung'),
-    ( 'Iqbal Maulana', 'Iqbal2025', 'iqbal.maulana@mail.com', 'iqbal.jpg', '1999-02-28', 'Jl. Gatot Subroto No.20, Bandung');
+    INSERT INTO Users (userName, password, email, photoProfile, birthDate, address, role) VALUES
+    ('Administrator', 'Admin123!', 'useradmin@mail.com', 'admin.jpg', '2000-01-15', 'Jl. Merdeka No.1, Bandung', 'admin'),
+    ('Yudi Setiawan', 'YudiPass1', 'yudi.setiawan@mail.com', 'yudi.jpg', '1999-05-20', 'Jl. Pahlawan No.2, Bandung', 'admin'),
+    ('Rina Kurnia', 'Rina@2025', 'rina.kurnia@mail.com', 'rina.jpg', '2001-08-10', 'Jl. Asia Afrika No.3, Bandung', 'admin'),
+    ('Dedi Firmansyah', 'Dedi*123', 'dedi.firmansyah@mail.com', 'dedi.jpg', '1998-12-05', 'Jl. Braga No.4, Bandung', 'user'),
+    ('Siti Lestari', 'Siti098', 'siti.lestari@mail.com', 'siti.jpg', '2002-03-22', 'Jl. Dago No.5, Bandung', 'user'),
+    ('Fajar Nugraha', 'Fajar@99', 'fajar.nugraha@mail.com', 'fajar.jpg', '2000-06-10', 'Jl. Sukajadi No.6, Bandung', 'user'),
+    ('Maya Wulandari', 'MayaPass', 'maya.wulandari@mail.com', 'maya.jpg', '1999-11-30', 'Jl. Antapani No.7, Bandung', 'user'),
+    ('Rizky Ramadhan', 'Rizky123', 'rizky.ramadhan@mail.com', 'rizky.jpg', '2001-07-14', 'Jl. Cihampelas No.8, Bandung', 'user'),
+    ('Intan Permata', 'Intan@321', 'intan.permata@mail.com', 'intan.jpg', '2002-02-25', 'Jl. Setiabudi No.9, Bandung', 'user'),
+    ('Taufik Hidayat', 'Taufik_45', 'taufik.hidayat@mail.com', 'taufik.jpg', '2000-09-09', 'Jl. Buah Batu No.10, Bandung', 'user'),
+    ('Lina Marlina', 'Lina777', 'lina.marlina@mail.com', 'lina.jpg', '1998-03-05', 'Jl. Batununggal No.11, Bandung', 'user'),
+    ('Arif Susanto', 'ArifPwd', 'arif.susanto@mail.com', 'arif.jpg', '2001-01-12', 'Jl. Lengkong No.12, Bandung', 'user'),
+    ('Nurul Aini', 'Nurul2025', 'nurul.aini@mail.com', 'nurul.jpg', '2000-04-04', 'Jl. Riau No.13, Bandung', 'user'),
+    ('Galih Saputra', 'Galih#pass', 'galih.saputra@mail.com', 'galih.jpg', '1999-08-18', 'Jl. Aceh No.14, Bandung', 'user'),
+    ('Dewi Anggraini', 'DewiPwd', 'dewi.anggraini@mail.com', 'dewi.jpg', '2002-12-20', 'Jl. Asia Afrika No.15, Bandung', 'user');
 
     -- News dengan newsID1 sampai N015
-    INSERT INTO News (newsID, userID, title, konten, image, postDate, likes, share) VALUES
+    INSERT INTO News (newsID, userID, title, konten, image, postDate, likes, share, status) VALUES
     (1, 1, 'Pemilu Ketua HIMATIF 2024: Dua Kandidat Bersaing Ketat', 
     'Pemilihan Umum Ketua Himpunan Mahasiswa Teknik Informatika Universitas Padjadjaran atau yang lebih dikenal dengan sebutan PELUIT telah resmi dimulai pagi ini pukul 08.00 WIB. Ajang demokrasi tahunan ini menghadirkan dua kandidat potensial yang sama-sama memiliki rekam jejak yang mengesankan di organisasi kemahasiswaan. Proses pemilihan akan berlangsung selama tiga hari penuh dan diikuti oleh seluruh mahasiswa aktif Program Studi Teknik Informatika Unpad dari semua angkatan. Panitia pemilu telah menyiapkan sistem voting online yang dapat diakses melalui website resmi HIMATIF serta booth voting offline di Gedung PPBS. Antusiasme mahasiswa terlihat sangat tinggi dengan banyaknya yang sudah mengantri sejak pagi untuk menggunakan hak pilihnya. Sistem keamanan pemilu juga ditingkatkan untuk mencegah adanya kecurangan dan memastikan proses berjalan fair.
 
@@ -98,7 +86,7 @@ CREATE TABLE Comments (
     Tingkat partisipasi mahasiswa dalam pemilu tahun ini menunjukkan peningkatan yang signifikan dibandingkan tahun sebelumnya. Hingga siang hari pertama, sudah tercatat 65% mahasiswa yang memiliki hak pilih telah memberikan suaranya. Hal ini menunjukkan antusiasme dan kepedulian mahasiswa terhadap masa depan organisasi mereka semakin besar. Banyak mahasiswa yang aktif menyuarakan pendapat dan harapan mereka terhadap calon pemimpin HIMATIF kedepan di media sosial. Diskusi-diskusi hangat tentang visi misi kedua kandidat juga ramai terjadi di grup-grup WhatsApp angkatan. Fenomena ini membuktikan bahwa demokrasi di tingkat himpunan mahasiswa masih berjalan dengan sehat.
 
     Hasil pemilihan akan diumumkan besok sore di Aula Gedung PPBS dengan dihadiri oleh seluruh mahasiswa dan perwakilan fakultas. Siapapun yang terpilih, diharapkan dapat membawa HIMATIF menjadi organisasi yang lebih progresif dan bermanfaat bagi seluruh anggotanya. Masa transisi kepemimpinan direncanakan akan berlangsung selama satu bulan dengan pendampingan dari pengurus lama. Semua pihak berharap proses transisi kepemimpinan dapat berjalan dengan lancar tanpa adanya konflik yang berarti. Kedua kandidat telah berjanji akan menerima apapun hasil pemilu dengan lapang dada dan sportif. HIMATIF kedepannya diharapkan dapat terus menjadi wadah pengembangan diri yang optimal bagi mahasiswa TI Unpad.',
-    'peluit2024.jpg', '2024-03-15 09:30:00', 45, 12),
+    'peluit2024.jpg', '2024-03-15 09:30:00', 45, 12, 'approved'),
 
     (2, 3, 'Gedung PPBS: Pusat Aktivitas Akademik Mahasiswa TI Unpad', 
     'Gedung PPBS (Pusat Pendidikan Bisnis dan Sosial) telah menjadi ikon baru bagi mahasiswa Teknik Informatika Unpad sejak diresmikan dua tahun yang lalu. Gedung berlantai enam ini tidak hanya berfungsi sebagai tempat perkuliahan rutin, tetapi juga sebagai pusat berbagai aktivitas akademik dan organisasi kemahasiswaan. Dengan desain arsitektur modern dan fasilitas yang sangat lengkap, PPBS memberikan pengalaman belajar yang nyaman dan inspiratif bagi mahasiswa. Setiap sudut gedung didesain dengan memperhatikan aspek ergonomis dan kenyamanan pengguna selama beraktivitas seharian. Pengelola gedung juga sangat memperhatikan maintenance secara berkala untuk memastikan semua fasilitas tetap dalam kondisi prima. Banyak mahasiswa yang mengaku betah menghabiskan waktu dari pagi hingga malam di gedung ini untuk berbagai keperluan akademik.
@@ -112,7 +100,7 @@ CREATE TABLE Comments (
     Gedung PPBS juga menerapkan sistem ramah lingkungan dengan adanya taman-taman kecil di beberapa lantai dan sistem daur ulang air. Sistem pencahayaan alami dimaksimalkan melalui desain jendela yang besar untuk mengurangi konsumsi energi listrik selama siang hari. Pengelola gedung sangat memperhatikan kebersihan dan kenyamanan pengguna dengan penyediaan petugas kebersihan yang berjaga setiap hari dari pagi hingga malam. Tempat sampah terpilah juga disediakan di setiap sudut untuk mendukung program green campus yang dicanangkan universitas. Panel surya di atap gedung juga mulai dipasang untuk mengurangi ketergantungan pada listrik konvensional. Sistem pengelolaan gedung yang profesional ini menjadi contoh bagi gedung-gedung lain di kampus Unpad.
 
     Keberadaan Gedung PPBS telah meningkatkan kualitas pembelajaran mahasiswa TI Unpad secara signifikan dalam beberapa tahun terakhir. Banyak mahasiswa yang menghabiskan waktu seharian di gedung ini untuk belajar, berdiskusi, dan mengerjakan proyek kelompok. Gedung ini tidak hanya menjadi tempat menimba ilmu formal, tetapi juga wadah pengembangan diri dan jejaring antar mahasiswa dari berbagai angkatan. Suasana akademik yang kondusif mendorong produktivitas dan kreativitas mahasiswa dalam menghasilkan berbagai inovasi teknologi. Banyak startup dan proyek inovatif yang lahir dari diskusi-diskusi serius di gedung ini. PPBS telah membuktikan diri sebagai investasi yang sangat berharga bagi pengembangan pendidikan TI di Unpad.',
-    'gedungppbs.jpg', '2024-03-10 14:20:00', 78, 25),
+    'gedungppbs.jpg', '2024-03-10 14:20:00', 78, 25, 'approved'),
 
     (3, 5, 'HIMATIF Unpad: Wadah Pengembangan Diri Mahasiswa TI',
     'Himpunan Mahasiswa Teknik Informatika Universitas Padjadjaran atau HIMATIF telah menjadi organisasi mahasiswa yang sangat aktif dalam mengakomodasi kebutuhan pengembangan diri anggotanya selama lebih dari 15 tahun. Berdiri sejak tahun 2005, HIMATIF konsisten menyelenggarakan berbagai kegiatan yang mendukung perkembangan akademik dan non-akademik mahasiswa TI dari semester awal hingga akhir. Organisasi ini memiliki reputasi yang sangat baik di tingkat universitas maupun nasional dalam hal kontribusi terhadap pengembangan mahasiswa. Banyak prestasi yang telah ditorehkan oleh anggota HIMATIF di berbagai kompetisi teknologi tingkat nasional dan internasional. Jejaring alumni yang kuat juga menjadi nilai tambah bagi anggota yang sedang meniti karir di industri teknologi. HIMATIF benar-benar menjadi rumah kedua bagi mahasiswa TI Unpad untuk berkembang secara maksimal.
@@ -128,7 +116,7 @@ CREATE TABLE Comments (
     Setiap tahun, HIMATIF menyelenggarakan event besar seperti Technofest yang diikuti oleh mahasiswa dari berbagai universitas di Indonesia dan mancanegara. Event ini terdiri dari serangkaian kompetisi IT yang challenging, seminar teknologi dengan pembicara ternama, dan pameran karya inovasi terbaik mahasiswa. Technofest telah menjadi ajang prestisius yang ditunggu-tunggu oleh mahasiswa TI se-Indonesia karena kualitas penyelenggaraannya yang profesional. Event ini tidak hanya menjadi ajang kompetisi tetapi juga tempat networking yang sangat valuable bagi peserta dan panitia. Banyak partnership dan kolaborasi yang lahir dari pertemuan-pertemuan selama Technofest berlangsung. Prestise event ini terus meningkat dari tahun ke tahun seiring dengan berkembangnya reputasi HIMATIF di kancah nasional.
 
     Dengan berbagai program dan aktivitasnya yang sangat beragam dan berkualitas, HIMATIF telah membuktikan diri sebagai organisasi yang mampu mencetak mahasiswa TI yang tidak hanya pintar secara akademik. Lebih dari itu, HIMATIF berhasil membentuk karakter leadership, teamwork, dan kepedulian sosial yang tinggi pada setiap anggotanya. Banyak alumni HIMATIF yang sukses berkarir di perusahaan teknologi ternama baik di dalam maupun luar negeri dengan posisi-posisi strategis. Mereka sering kembali ke kampus untuk berbagi pengalaman dan membuka kesempatan bagi juniornya yang masih aktif berkuliah. Spirit kekeluargaan yang kuat tetap terjalin meski sudah tidak aktif lagi di organisasi. HIMATIF bukan sekedar organisasi, tetapi merupakan komunitas yang akan terus mendukung perkembangan anggotanya sepanjang karir.',
-    'himatif2024.jpg', '2024-03-12 11:15:00', 92, 31),
+    'himatif2024.jpg', '2024-03-12 11:15:00', 92, 31, 'approved'),
 
     (4, 2, 'Unpad Masuk 10 Besar Universitas Terbaik di Indonesia Versi Kemenristek', 
     'Universitas Padjadjaran kembali membuktikan kualitasnya sebagai institusi pendidikan tinggi dengan menempati peringkat ke-8 dalam pemeringkatan perguruan tinggi terbaik di Indonesia oleh Kementerian Riset dan Teknologi. Pencapaian prestisius ini merupakan buah dari komitmen konsisten Unpad dalam meningkatkan kualitas pendidikan, penelitian, dan pengabdian masyarakat selama bertahun-tahun. Rektor Unpad menyampaikan apresiasi yang mendalam kepada seluruh civitas academica termasuk dosen, tenaga kependidikan, dan mahasiswa yang telah berkontribusi maksimal. Peningkatan peringkat ini menunjukkan bahwa strategi pengembangan universitas yang diterapkan selama ini sudah berada pada track yang tepat. Capaian ini juga menjadi motivasi untuk terus berbenah dan meningkatkan kualitas di segala aspek pelayanan pendidikan. Unpad bertekad untuk konsisten berada di jajaran perguruan tinggi terbaik nasional.
@@ -143,7 +131,7 @@ CREATE TABLE Comments (
 
     Kedepannya, Unpad berkomitmen untuk terus meningkatkan kualitas pelayanan pendidikan dan penelitian secara konsisten dengan target yang lebih ambisius. Target jangka menengah adalah masuk dalam 5 besar universitas terbaik di Indonesia dalam waktu tiga tahun ke depan dengan terus meningkatkan berbagai indikator kinerja. Strategi penguatan penelitian dan pengabdian masyarakat akan terus dioptimalkan dengan dukungan anggaran yang memadai dari universitas. Pembenahan infrastruktur dan fasilitas kampus juga akan terus dilakukan untuk menciptakan lingkungan belajar yang ideal bagi mahasiswa. Peningkatan kualitas dosen melalui program postdoctoral dan visiting scholar ke luar negeri juga akan diintensifkan. Dengan semangat dan kerja keras seluruh civitas academica, target untuk menjadi universitas kelas dunia diyakini dapat tercapai dalam waktu dekat.',
 
-    'unpad2024.jpg', '2024-03-08 16:45:00', 124, 42),
+    'unpad2024.jpg', '2024-03-08 16:45:00', 124, 42, 'approved' ),
 
     (5, 9, 'Jatinangor: Kota Pendidikan yang Semakin Berkembang Pesat',
     'Kawasan Jatinangor telah bertransformasi menjadi salah satu pusat pendidikan terkemuka di Jawa Barat dengan perkembangan yang sangat pesat dalam dekade terakhir. Dengan hadirnya beberapa perguruan tinggi ternama seperti Universitas Padjadjaran, ITB, dan IKOPIN, kawasan ini menjadi magnet bagi ribuan mahasiswa dari seluruh Indonesia. Infrastruktur pendukung seperti tempat kos, apartemen mahasiswa, dan fasilitas komersial terus bertumbuh dengan cepat mengikuti kebutuhan mahasiswa. Jalan-jalan utama di Jatinangor juga terus diperlebar dan ditingkatkan kualitasnya untuk mengakomodasi volume kendaraan yang semakin padat. Pemerintah daerah sangat serius mengembangkan kawasan ini sebagai education hub yang modern dan nyaman bagi semua civitas academica. Transformasi Jatinangor dari daerah pertanian menjadi kota pendidikan benar-benar terlihat sangat signifikan.
@@ -157,7 +145,7 @@ CREATE TABLE Comments (
     Dampak lingkungan dari perkembangan pesat Jatinangor sebagai kota pendidikan juga mendapatkan perhatian serius dari berbagai pihak terkait. Program penghijauan dan pembuatan taman-taman kota terus digalakkan untuk menjaga keseimbangan ekosistem di tengah pembangunan fisik yang masif. Pengelolaan sampah dan limbah juga menjadi perhatian utama untuk mencegah degradasi kualitas lingkungan hidup di kawasan ini. Transportasi ramah lingkungan seperti sepeda dan angkutan listrik mulai dikembangkan untuk mengurangi polusi udara dari kendaraan bermotor. Kesadaran lingkungan di kalangan mahasiswa juga cukup tinggi dengan banyaknya komunitas peduli lingkungan yang aktif melakukan aksi nyata. Upaya pembangunan berkelanjutan terus diimplementasikan untuk memastikan Jatinangor tetap nyaman sebagai kota pendidikan jangka panjang.
 
     Prospek perkembangan Jatinangor ke depan masih sangat cerah dengan rencana-rencana pengembangan yang sudah disusun oleh pemerintah daerah dan perguruan tinggi. Kawasan science and technopark sedang dalam pembangunan untuk mendukung inovasi dan entrepreneurship di kalangan mahasiswa dan masyarakat. Pengembangan kawasan pemukiman yang lebih terencana dan nyaman juga terus dilakukan untuk mengakomodasi pertumbuhan populasi mahasiswa. Integrasi transportasi massal yang terhubung dengan kota Bandung juga sedang dalam perencanaan untuk memudahkan mobilitas mahasiswa dan warga. Penguatan karakter Jatinangor sebagai kota pendidikan yang smart dan sustainable menjadi visi utama pengembangan ke depan. Semua pihak berkomitmen untuk membuat Jatinangor menjadi contoh sukses pengembangan kawasan pendidikan terintegrasi di Indonesia.',
-    'jatinangor2024.jpg', '2024-03-05 10:00:00', 67, 18),
+    'jatinangor2024.jpg', '2024-03-05 10:00:00', 67, 18, 'waiting'),
 
     (6, 2, 'Workshop Data Science HIMATIF Sukses Digelar',
     'Divisi Minat dan Bakat HIMATIF berhasil menyelenggarakan workshop Data Science selama dua hari penuh di Gedung PPBS lantai 4 dengan peserta yang membludak melebihi kapasitas. Workshop yang mengusung tema "Data Science for Social Good" ini diikuti oleh lebih dari 150 mahasiswa dari berbagai angkatan dan program studi yang tertarik dengan ilmu data. Para peserta terlihat sangat antusias mengikuti setiap sesi pelatihan yang dibawakan oleh praktisi data science dari perusahaan ternama. Materi workshop mencakup fundamental data science, teknik preprocessing data, machine learning dasar, dan visualisasi data yang efektif. Setiap peserta mendapatkan hands-on experience langsung dengan dataset nyata dari berbagai kasus sosial yang relevan dengan kondisi Indonesia. Workshop ini bertujuan untuk membekali mahasiswa dengan skills data science yang semakin dibutuhkan di era digital.
@@ -169,7 +157,7 @@ CREATE TABLE Comments (
     Antusiasme peserta workshop sangat tinggi terlihat dari keaktifan mereka selama sesi tanya jawab dan praktikum. Banyak peserta yang mengaku mendapatkan wawasan baru tentang aplikasi data science dalam menyelesaikan masalah sosial di masyarakat. Beberapa peserta bahkan langsung mengaplikasikan ilmu yang didapat untuk mengerjakan tugas kuliah atau proyek pribadi mereka. Panitia workshop menyediakan sertifikat participation bagi semua peserta yang telah mengikuti seluruh sesi dengan baik. Materi workshop juga dibagikan secara gratis melalui platform online HIMATIF untuk dapat diakses kapan saja. Banyak peserta yang menanyakan kelanjutan workshop ini ke level yang lebih advanced.
 
     Keberhasilan workshop ini membuktikan tingginya minat mahasiswa terhadap bidang data science dan teknologi terkini. HIMATIF berencana akan mengadakan workshop serupa secara rutin dengan topik yang lebih beragam dan tingkat kesulitan yang bervariasi. Rencana kedepannya adalah membuat series workshop data science yang terstruktur dari beginner hingga advanced level. Divisi Minat dan Bakat juga sedang mempertimbangkan untuk membentuk study group data science yang berkelanjutan. Workshop ini diharapkan dapat memicu lahirnya talenta-talenta data science baru dari kalangan mahasiswa TI Unpad. Semua pihak berharap kegiatan positif seperti ini dapat terus diselenggarakan secara konsisten.',
-    'workshopds.jpg', '2024-03-14 13:20:00', 34, 8),
+    'workshopds.jpg', '2024-03-14 13:20:00', 34, 8, 'approved'),
 
     (7, 4, 'HIMATIF Gelar Bakti Sosial di Desa Cikeruh', 
     'Kegiatan bakti sosial yang diadakan oleh Divisi Sosial dan Masyarakat HIMATIF berlangsung sukses di Desa Cikeruh dengan melibatkan seluruh pengurus dan relawan mahasiswa. Acara yang bertajuk "TI Peduli Lingkungan" ini diikuti oleh 50 relawan yang dengan penuh semangat melaksanakan berbagai program sosial untuk masyarakat desa. Kegiatan utama bakti sosial meliputi renovasi fasilitas umum, pelatihan komputer untuk pemuda desa, dan pembagian sembako untuk keluarga kurang mampu. Masyarakat Desa Cikeruh menyambut hangat kedatangan mahasiswa HIMATIF dan sangat mengapresiasi kegiatan positif yang dilakukan. Bakti sosial ini merupakan wujud nyata implementasi tri dharma perguruan tinggi khususnya pengabdian kepada masyarakat. Semua kegiatan dilaksanakan dengan protokol kesehatan yang ketat mengingat kondisi pandemi yang masih berlangsung.
@@ -183,7 +171,7 @@ CREATE TABLE Comments (
     Selain kegiatan utama, juga diadakan program tambahan seperti penyuluhan kesehatan dan lomba mewarnai untuk anak-anak. Penyuluhan kesehatan difokuskan pada pentingnya protokol kesehatan dan pola hidup bersih di masa pandemi Covid-19. Lomba mewarnai diikuti oleh puluhan anak desa dengan antusiasme yang sangat tinggi dan hadiah yang menarik. Anak-anak terlihat sangat gembira dapat berpartisipasi dalam lomba dan mendapatkan hadiah dari kakak-kakak mahasiswa. Suasana desa menjadi sangat hidup dan ceria dengan adanya berbagai kegiatan positif ini. Relawan HIMATIF juga menyempatkan bermain dan bercengkrama dengan anak-anak untuk mempererat hubungan.
 
     Kegiatan bakti sosial ini tidak hanya bermanfaat bagi masyarakat desa tetapi juga memberikan pembelajaran berharga bagi mahasiswa. Para relawan belajar tentang kehidupan masyarakat desa yang sederhana namun penuh kekeluargaan dan gotong royong. Pengalaman langsung berinteraksi dengan masyarakat membuat mahasiswa lebih peka terhadap masalah sosial di sekitar mereka. Banyak relawan yang mengaku termotivasi untuk lebih aktif lagi dalam kegiatan pengabdian masyarakat kedepannya. HIMATIF berkomitmen untuk terus melanjutkan program bakti sosial secara rutin ke desa-desa lain di sekitar kampus. Kegiatan seperti ini diharapkan dapat memperkuat hubungan antara kampus dengan masyarakat sekitar.',
-    'baksos2024.jpg', '2024-03-07 08:15:00', 56, 15),
+    'baksos2024.jpg', '2024-03-07 08:15:00', 56, 15, 'approved'),
 
     (8, 6, 'Technofest 2024 Akan Digelar Bulan Depan',
     'Event tahunan terbesar HIMATIF, Technofest, akan diselenggarakan pada bulan April mendatang dengan berbagai kompetisi dan seminar teknologi terkini. Technofest 2024 mengusung tema "Innovating for Sustainable Future" yang berfokus pada pemanfaatan teknologi untuk pembangunan berkelanjutan. Event yang sudah memasuki tahun ke-8 ini diperkirakan akan diikuti oleh lebih dari 1000 peserta dari berbagai universitas di Indonesia. Rangkaian acara Technofest meliputi kompetisi programming, data science, UI/UX design, business case, serta seminar nasional dengan pembicara ternama. Panitia telah mempersiapkan segala kebutuhan acara selama tiga bulan terakhir dengan matang dan detail. Technofest 2024 diharapkan dapat menjadi wadah eksplorasi dan pengembangan talenta digital muda Indonesia.
@@ -197,7 +185,7 @@ CREATE TABLE Comments (
     Technofest 2024 didukung oleh sponsor dari berbagai perusahaan teknologi ternama dan instansi pemerintah terkait. Support dari sponsor memungkinkan panitia menyelenggarakan event dengan skala yang lebih besar dan kualitas yang lebih baik. Media partner nasional juga turut mempromosikan event ini untuk menjangkau audiens yang lebih luas di seluruh Indonesia. Kerjasama dengan komunitas teknologi lainnya memperkuat jaringan dan meningkatkan kredibilitas event Technofest. Semua pihak berkomitmen untuk membuat Technofest 2024 menjadi yang terbaik dalam sejarah penyelenggaraannya. Event ini diharapkan dapat menginspirasi lebih banyak mahasiswa untuk berkontribusi dalam perkembangan teknologi Indonesia.
 
     Pendaftaran peserta dan delegasi sudah dibuka melalui website resmi technofest.unpad.ac.id dengan early bird discount. Panitia menyediakan paket khusus untuk delegasi universitas yang ingin mengirimkan perwakilan dalam jumlah banyak. Informasi lengkap tentang jadwal, mekanisme kompetisi, dan pembicara dapat diakses melalui website dan media sosial HIMATIF. Masyarakat umum juga dapat bergabung dalam seminar nasional dengan membeli tiket melalui platform yang telah disediakan. Technofest 2024 siap menjadi momentum kebangkitan teknologi pasca pandemi dengan semangat yang lebih membara. Semua pihak diharapkan dapat berpartisipasi dalam event bergengsi tahunan HIMATIF Unpad ini.',
-    'technofest2024.jpg', '2024-03-11 15:30:00', 89, 27),
+    'technofest2024.jpg', '2024-03-11 15:30:00', 89, 27, 'approved'),
 
     (9, 8, 'Mahasiswa TI Unpad Raih Juara 1 Gemastik',
     'Tim mahasiswa Teknik Informatika Unpad berhasil meraih juara 1 dalam kompetisi Gemastik kategori pemrograman setelah melalui proses seleksi yang ketat. Tim yang beranggotakan tiga mahasiswa angkatan 2021 ini berhasil mengungguli ratusan tim dari universitas ternama se-Indonesia dalam babak final. Prestasi gemilang ini merupakan bukti nyata kualitas pendidikan TI Unpad yang mampu bersaing di tingkat nasional. Ketiga mahasiswa tersebut adalah Ahmad Fauzi, Siti Nurhaliza, dan Budi Santoso yang telah berlatih intensif selama enam bulan. Mereka berhasil menyelesaikan semua soal algoritma dengan waktu tercepat dan solusi paling efisien. Kemenangan ini menjadi kebanggaan tidak hanya bagi HIMATIF tetapi juga bagi seluruh civitas academica Unpad.
@@ -211,7 +199,7 @@ CREATE TABLE Comments (
     Prestasi ini merupakan yang pertama kalinya bagi TI Unpad dalam meraih juara 1 Gemastik kategori pemrograman setelah beberapa kali berada di peringkat runner-up. Kemenangan ini membuktikan bahwa kualitas mahasiswa TI Unpad tidak kalah dengan universitas-universitas lain yang lebih dulu established. Capaian ini juga menunjukkan efektivitas sistem pembelajaran dan pembinaan talenta yang diterapkan di Program Studi TI Unpad. Dosen pembimbing menyatakan kebanggaan atas pencapaian tim dan berkomitmen terus mendukung pengembangan bakat programming mahasiswa. HIMATIF sebagai organisasi mahasiswa juga turut berkontribusi dengan menyediakan wadah latihan dan kompetisi internal.
 
     Kedepannya, diharapkan prestasi ini dapat memotivasi mahasiswa TI Unpad lainnya untuk terus berkembang dan berprestasi di kompetisi nasional maupun internasional. Program pembinaan talenta programming akan lebih diintensifkan dengan melibatkan alumni yang berprestasi di bidang kompetisi. HIMATIF berencana membuat program mentorship khusus untuk mahasiswa yang tertarik mengikuti kompetisi programming. Prestasi ini juga diharapkan dapat meningkatkan daya tarik Program Studi TI Unpad di mata calon mahasiswa baru. Semua pihak berkomitmen untuk mempertahankan dan meningkatkan prestasi yang telah diraih dengan kerja keras dan dedikasi tinggi.',
-    'gemastik2024.jpg', '2024-03-03 11:45:00', 112, 35),
+    'gemastik2024.jpg', '2024-03-03 11:45:00', 112, 35, 'approved'),
 
     (10, 10, 'Open Recruitment Pengurus HIMATIF 2024',
     'HIMATIF membuka pendaftaran untuk pengurus baru periode 2024/2025 dengan berbagai posisi yang tersedia di semua divisi. Open recruitment ini terbuka untuk semua mahasiswa aktif Program Studi Teknik Informatika Unpad dari angkatan 2021 hingga 2023. Pendaftaran dibuka selama dua minggu penuh dengan mekanisme online melalui website resmi HIMATIF untuk memudahkan calon pendaftar. Terdapat lima divisi yang membuka penerimaan pengurus baru yaitu Akademik, Minat dan Bakat, Sosial dan Masyarakat, Hubungan Antar Lembaga, dan Media Kreatif. Setiap divisi memiliki kuota terbatas dan proses seleksi yang ketat untuk memastikan kualitas pengurus yang terpilih. Open recruitment ini menjadi kesempatan emas bagi mahasiswa untuk berkembang melalui organisasi kemahasiswaan.
@@ -227,7 +215,7 @@ CREATE TABLE Comments (
     Banyak manfaat yang akan didapat oleh pengurus HIMATIF termasuk pengembangan soft skills, networking, dan pengalaman organisasi yang valuable. Pengurus akan mendapatkan pelatihan leadership, project management, public speaking, dan berbagai skills lainnya yang dibutuhkan di dunia kerja. Jejaring dengan alumni dan perusahaan partner juga terbuka lebar bagi pengurus aktif HIMATIF selama masa kepengurusan. Pengalaman mengorganisir event besar seperti Technofest menjadi nilai tambah yang sangat berharga untuk CV dan portofolio. Banyak alumni pengurus HIMATIF yang sukses berkarier di perusahaan teknologi ternama berkat pengalaman organisasi ini.
 
     Pendaftaran dapat dilakukan melalui website himatif.unpad.ac.id/oprec2024 dengan mengisi form online dan mengupload berkas required. Informasi lengkap tentang job description setiap divisi dapat diakses melalui Instagram @himatifunpad atau grup WhatsApp angkatan. Panitia open recruitment juga menyediakan sesi sharing experience dengan pengurus lama untuk memberikan gambaran nyata tentang kepengurusan. Masa kepengurusan berlangsung selama satu tahun dengan sistem evaluasi kinerja setiap semester untuk memastikan produktivitas. Semua mahasiswa TI Unpad diharapkan dapat memanfaatkan kesempatan emas ini untuk berkembang melalui organisasi HIMATIF.',
-    'oprec2024.jpg', '2024-03-01 09:00:00', 78, 22),
+    'oprec2024.jpg', '2024-03-01 09:00:00', 78, 22, 'approved'),
 
     (11, 11, 'Seminar "Future of AI" Hadirkan Praktisi Google',
     'HIMATIF berhasil menghadirkan praktisi AI dari Google dalam seminar bertajuk "Future of Artificial Intelligence" yang diselenggarakan di Aula Gedung PPBS. Seminar ini dihadiri oleh lebih dari 300 peserta yang terdiri dari mahasiswa, dosen, dan profesional dari berbagai latar belakang. Pembicara utama dari Google Indonesia membawakan materi tentang perkembangan terkini AI dan bagaimana teknologi ini akan mengubah berbagai aspek kehidupan di masa depan. Peserta seminar terlihat sangat antusias mengikuti setiap sesi presentasi dan aktif dalam sesi tanya jawab yang disediakan. Acara ini menjadi bukti komitmen HIMATIF dalam menghadirkan konten-konten berkualitas tinggi untuk pengembangan pengetahuan anggota. Seminar berlangsung selama empat jam dengan materi yang komprehensif dan diskusi yang sangat interaktif.
@@ -241,7 +229,7 @@ CREATE TABLE Comments (
     Antusiasme peserta seminar sangat tinggi terlihat dari panjangnya antrian untuk bertanya dan berfoto dengan pembicara setelah acara. Banyak peserta yang mengungkapkan bahwa seminar ini membuka wawasan mereka tentang betapa cepatnya perkembangan AI dan pentingnya mempersiapkan diri. Beberapa peserta bahkan langsung mengaplikasikan ilmu yang didapat untuk mengerjakan tugas akhir atau project penelitian mereka. Media sosial HIMATIF juga ramai dengan postingan peserta yang membagikan insight dan pembelajaran dari seminar tersebut. Panitia seminar menyediakan recording session bagi yang tidak dapat hadir secara langsung agar tetap dapat mengakses materi. Feedback dari peserta secara umum sangat positif dengan harapan diadakan seminar serupa dengan topik yang lebih spesifik.
 
     Keberhasilan seminar ini memperkuat posisi HIMATIF sebagai organisasi yang serius dalam mendukung pengembangan kompetensi teknologi anggota. Rencana kedepannya adalah membuat series seminar AI yang lebih terstruktur dengan topik yang berjenjang dari basic hingga advanced. HIMATIF juga sedang mempertimbangkan untuk membentuk AI study group yang dapat mewadahi minat mahasiswa terhadap artificial intelligence. Kerjasama dengan Google Indonesia dan perusahaan teknologi lainnya akan terus dijalin untuk menghadirkan pembicara-pembicara berkualitas. Semua pihak berharap kegiatan seperti ini dapat terus diselenggarakan secara konsisten untuk memajukan pendidikan TI di Unpad. Seminar ini menjadi bukti bahwa HIMATIF mampu menghadirkan event bertaraf nasional yang bermanfaat bagi banyak pihak.',
-    'seminarai.jpg', '2024-03-09 14:00:00', 95, 31),
+    'seminarai.jpg', '2024-03-09 14:00:00', 95, 31, 'approved'),
 
     (12, 12, 'Kunjungan Industri ke Startup Unicorn Bandung',
     'Divisi Hubungan Antar Lembaga HIMATIF mengadakan kunjungan industri ke salah satu startup unicorn di Bandung yang bergerak di bidang e-commerce. Kunjungan ini diikuti oleh 40 mahasiswa terpilih dari berbagai angkatan yang memiliki minat terhadap entrepreneurship dan teknologi digital. Startup yang dikunjungi merupakan salah satu decacorn Indonesia dengan valuasi lebih dari 10 miliar dolar AS dan memiliki impact besar bagi perekonomian digital. Selama kunjungan, mahasiswa diberikan insight tentang operasional perusahaan, culture kerja, dan teknologi yang digunakan dalam skala enterprise. Kunjungan berlangsung selama satu hari penuh dengan agenda yang padat dan informatif untuk memberikan pengalaman langsung bagi peserta. Acara ini menjadi jembatan yang menghubungkan dunia akademik dengan industri teknologi yang sesungguhnya.
@@ -255,7 +243,7 @@ CREATE TABLE Comments (
     Proses seleksi peserta kunjungan industri dilakukan secara ketat dengan mempertimbangkan prestasi akademik dan pengalaman organisasi. Calon peserta harus mengirimkan CV dan motivation letter yang menjelaskan alasan ingin mengikuti kunjungan dan kontribusi yang dapat diberikan. Seleksi wawancara juga dilakukan untuk memastikan peserta yang terpilih benar-benar committed dan memiliki potensi untuk berkembang. Kuota yang terbatas membuat proses seleksi menjadi sangat kompetitif dengan ratio penerimaan hanya 20% dari total pendaftar. Peserta terpilih berasal dari berbagai angkatan dengan latar belakang minat yang beragam namun sama-sama passionate terhadap teknologi. Proses seleksi yang ketat ini memastikan bahwa kunjungan industri benar-benar diikuti oleh mahasiswa-mahasiswa terbaik.
 
     Kunjungan industri ini memberikan dampak yang sangat positif bagi peserta dalam mempersiapkan karir mereka di industri teknologi. Banyak peserta yang mendapatkan clarity tentang jalur karir yang ingin mereka tekuni setelah lulus nanti berdasarkan insight dari kunjungan. Peserta juga menjadi lebih aware tentang skill-set yang perlu ditingkatkan untuk memenuhi requirement industri yang terus berkembang. Beberapa peserta bahkan mendapatkan kesempatan untuk mengikuti internship program di startup tersebut berkat impression yang baik selama kunjungan. HIMATIF berencana akan mengadakan kunjungan industri rutin ke berbagai perusahaan teknologi lainnya untuk memberikan exposure yang lebih luas. Kegiatan seperti ini diharapkan dapat mempersiapkan mahasiswa TI Unpad menjadi talenta digital yang kompetitif dan siap berkontribusi di industri.',
-    'kunjunganindustri.jpg', '2024-03-06 10:30:00', 43, 12),
+    'kunjunganindustri.jpg', '2024-03-06 10:30:00', 43, 12, 'approved'),
 
     (13, 13, 'Program Mentoring Akademik Semester Genap',
     'Divisi Akademik HIMATIF meluncurkan program mentoring untuk membantu mahasiswa menghadapi ujian semester genap dengan sistem yang lebih terstruktur. Program ini dirancang khusus untuk mahasiswa angkatan 2023 yang sedang menghadapi tantangan perkuliahan di semester kedua yang lebih kompleks. Sebanyak 50 mentor dari angkatan 2021 dan 2022 telah direkrut dan dilatih untuk membimbing adik-adik tingkat mereka dalam memahami materi kuliah. Setiap mentor akan membimbing 5-7 mentee dengan fokus pada mata kuliah inti seperti Pemrograman Dasar, Matematika Diskrit, dan Algoritma. Program mentoring berlangsung selama 8 minggu dengan sesi rutin dua kali seminggu di Gedung PPBS. Target utama program ini adalah meningkatkan pemahaman konseptual dan membantu mahasiswa mencapai nilai yang optimal di ujian akhir semester.
@@ -269,7 +257,7 @@ CREATE TABLE Comments (
     Evaluasi program dilakukan secara berkala melalui survey kepuasan dan assessment hasil belajar peserta mentoring. Data menunjukkan bahwa 85% peserta merasa lebih siap menghadapi ujian setelah mengikuti program mentoring secara penuh. Nilai rata-rata peserta dalam mata kuliah yang dibimbing meningkat sebesar 15% dibandingkan sebelum mengikuti program. Retention rate program juga sangat tinggi dengan 90% peserta menyelesaikan seluruh sesi mentoring yang dijadwalkan. Hasil yang positif ini membuat divisi akademik berencana melanjutkan program mentoring untuk semester-semester berikutnya. Improvement yang akan dilakukan termasuk penambahan mata kuliah yang dibimbing dan pengembangan digital platform untuk mempermudah akses materi.
 
     Program mentoring akademik ini merupakan bukti nyata komitmen HIMATIF dalam mendukung kesuksesan akademik anggotanya. Tidak hanya membantu dalam hal akademik, program ini juga menjadi media transfer knowledge dan pengalaman dari senior ke junior. Budaya saling membantu dan berbagi pengetahuan ini menjadi ciri khas dari komunitas HIMATIF yang selalu supportive. Kedepannya, program ini akan dikembangkan menjadi lebih comprehensive dengan melibatkan lebih banyak mentor dan mentee. Kolaborasi dengan dosen pengampu mata kuliah juga akan ditingkatkan untuk menyelaraskan materi mentoring dengan kurikulum perkuliahan. Semua pihak berharap program ini dapat terus berkontribusi dalam meningkatkan kualitas akademik mahasiswa TI Unpad.',
-    'mentoring2024.jpg', '2024-03-04 16:20:00', 61, 14),
+    'mentoring2024.jpg', '2024-03-04 16:20:00', 61, 14, 'approved'),
 
     (14, 14, 'HIMATIF Kolaborasi dengan HIMTI UI Gelar Joint Event',
     'Kerjasama antara HIMATIF Unpad dengan HIMTI UI menghasilkan joint event bertajuk "Cross Campus Innovation Challenge" yang diselenggarakan secara hybrid. Event kolaboratif ini diikuti oleh 100 peserta dari kedua universitas yang terbagi dalam 25 tim multidisipliner untuk menyelesaikan challenge yang diberikan. Tema yang diangkat adalah "Sustainable Technology Solutions for Urban Problems" dengan fokus pada permasalahan perkotaan di Indonesia. Peserta diberikan waktu 48 jam untuk mengembangkan prototype solusi teknologi yang inovatif dan applicable untuk masalah nyata. Jury panel terdiri dari dosen kedua universitas dan praktisi industri yang kompeten di bidang teknologi dan sustainability. Event ini menjadi milestone penting dalam membangun jejaring antar himpunan mahasiswa TI dari universitas yang berbeda.
@@ -283,7 +271,7 @@ CREATE TABLE Comments (
     Tim dari Unpad berhasil meraih juara 1 dengan solusi "EcoRoute" yaitu AI-based application untuk optimisasi rute pengangkutan sampah. Solusi ini menggunakan machine learning untuk menganalisis data produksi sampah dan menentukan rute paling efisien untuk truk pengangkut sampah. Tim dari UI mendapatkan juara 2 dengan solusi "SmartGrid" untuk monitoring dan management distribusi energi terbarukan di perkotaan. Juara 3 diraih oleh tim gabungan Unpad-UI dengan solusi "UrbanFlow" untuk manajemen traffic light adaptif berdasarkan kepadatan kendaraan. Semua pemenang mendapatkan trophy, sertifikat, dan kesempatan untuk mengembangkan solusi mereka lebih lanjut dengan dukungan dari sponsor. Prestasi ini membuktikan bahwa mahasiswa TI Unpad mampu bersaing dengan mahasiswa dari universitas ternama lainnya.
 
     Joint event ini membuka peluang kerjasama yang lebih luas antara HIMATIF Unpad dengan HIMTI UI di masa depan. Rencana kedepannya adalah membuat program pertukaran mahasiswa regular untuk sharing knowledge dan pengalaman antara kedua kampus. Kolaborasi research antara dosen dan mahasiswa dari kedua universitas juga sedang dalam pembicaraan untuk dikembangkan. Event tahunan bersama akan terus diselenggarakan dengan format dan tema yang berbeda untuk menjaga sustainability kolaborasi. Jejaring alumni dari kedua universitas juga akan diintegrasikan untuk membuka lebih banyak peluang karir bagi anggota. Semua pihak berkomitmen untuk terus memperkuat kerjasama ini demi memajukan pendidikan TI di Indonesia.',
-    'jointevent.jpg', '2024-03-13 12:15:00', 72, 19),
+    'jointevent.jpg', '2024-03-13 12:15:00', 72, 19, 'approved'),
 
     (15, 15, 'Pembukaan Lab Baru Robotics di Gedung PPBS',
     'Gedung PPBS meresmikan pembukaan laboratorium robotics baru yang dilengkapi dengan peralatan terkini untuk menunjang pembelajaran dan penelitian. Lab robotics ini menempati area seluas 200 meter persegi di lantai 3 Gedung PPBS dengan desain modern dan fasilitas lengkap. Peresmian dilakukan oleh Dekan FMIPA Unpad didampingi oleh Ketua Program Studi TI dan perwakilan dari HIMATIF. Lab ini dilengkapi dengan berbagai robot kit mulai dari level beginner hingga advanced termasuk humanoid robots, drone, dan autonomous vehicles. Investment untuk pembangunan lab ini mencapai 2 miliar rupiah yang berasal dari dana universitas dan corporate sponsorship. Keberadaan lab ini diharapkan dapat memacu innovation dan creativity mahasiswa TI dalam bidang robotics dan automation.
@@ -297,7 +285,7 @@ CREATE TABLE Comments (
     HIMATIF berencana memanfaatkan lab robotics ini untuk kegiatan ekstrakurikuler dan kompetisi robotics among anggotanya. Divisi Minat dan Bakat akan membentuk robotics club yang akan berlatih secara rutin di lab untuk mengembangkan skills praktis. Internal competition robotics akan diselenggarakan setiap semester untuk menjaring talenta-talenta robotics yang potensial. Workshop dan seminar tentang robotics juga akan diadakan secara berkala dengan mengundang praktisi dari industri. Mahasiswa yang tertarik dengan robotics dapat bergabung dan mendapatkan pembinaan intensif untuk mengikuti kompetisi nasional. Lab robotics menjadi nilai tambah yang significant bagi pengembangan minat dan bakat mahasiswa TI Unpad.
 
     Pembukaan lab robotics ini merupakan langkah strategis dalam mempersiapkan mahasiswa TI Unpad menghadapi era industri 4.0. Kemampuan robotics dan automation menjadi increasingly important dalam berbagai sektor industri di masa depan. Mahasiswa yang memiliki pengalaman hands-on dengan teknologi robotics akan memiliki competitive advantage di pasar kerja. Lab ini juga memperkuat positioning Program Studi TI Unpad sebagai pioneer dalam pendidikan teknologi terkini. Kedepannya, diharapkan akan lahir inovasi-inovasi robotics dari mahasiswa Unpad yang dapat berkontribusi bagi masyarakat. Semua pihak berkomitmen untuk memaksimalkan pemanfaatan lab ini untuk kemajuan pendidikan dan penelitian di Unpad.',
-    'labrobotics.jpg', '2024-03-02 15:45:00', 84, 23);
+    'labrobotics.jpg', '2024-03-02 15:45:00', 84, 23, 'approved');
 
     -- Comments untuk berbagai news (disesuaikan dengan ID baru)
     INSERT INTO Comments (newsID, userID, date, content, status) VALUES

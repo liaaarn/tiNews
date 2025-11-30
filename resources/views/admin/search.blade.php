@@ -3,32 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>Admin - Search</title>
     <link rel="stylesheet" href="{{ asset('css/admin/search.css') }}" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   </head>
   <body>
-    <!-- Header Khusus Admin -->
-    <header>
-      <div class="topbar"></div>
-      <div class="line"></div>
-      <h1>TI Unpad News Hub</h1>
-      <nav>
-        <ul>
-          <li><a href="{{ url('/admin/news') }}">NEWS</a></li>
-          <li><a href="" class="active">SEARCH</a></li>
-          <li class="manage-wrapper">
-            <a class="manage-button" id="manageButton">MANAGEMENT</a>
-            <div class="manage-popup" id="managePopup">
-              <a href="{{ url('admin/management/user') }}">User</a>
-              <a href="{{ url('admin/management/news') }}">News</a>
-              <a href="{{ url('admin/management/comments') }}">Comments</a>
-            </div>
-          </li>
-          <li><a href="{{ url('/admin/account') }}">ACCOUNT</a></li>
-        </ul>
-      </nav>
-    </header>
+    @include('partials.admin_navigation')
 
     <section class="search-section">
       <form action="{{ url('/admin/search') }}" method="GET" id="searchForm">
@@ -61,7 +45,7 @@
                 @endif
               </p>
               
-              <a href="{{ url('/admin/news/' . $news->newsID) }}">read more</a>
+              <a href="{{ url('/admin/news/' . $news->newsID) }}">baca selengkapnya</a>
             </div>
           @endforeach
         @elseif(isset($keyword) && !empty($keyword))
@@ -77,6 +61,20 @@
     <footer>@tiunpadnewshub@gmail.unpad.ac.id</footer>
 
     <script>
+      // Prevent cache issues - force fresh page load
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+          // Halaman dimuat dari cache, reload dengan no-cache
+          window.location.reload(true);
+        }
+      });
+      
+      // Pastikan selalu fetch fresh data dari server
+      if (window.performance && window.performance.navigation.type === 2) {
+        // Navigation type 2 = back/forward button
+        window.location.reload(true);
+      }
+      
       // Auto submit form saat typing (debounced)
       let searchTimeout;
       const searchInput = document.getElementById('searchInput');

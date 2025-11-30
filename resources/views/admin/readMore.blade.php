@@ -3,29 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>{{ $news->title }} - TI Unpad News Hub</title>
     <link rel="stylesheet" href="{{ asset('css/admin/readMore.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
-    <header>
-        <h1>TI Unpad News Hub</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url('admin/news') }}" class="active">NEWS</a></li>
-                <li><a href="{{ url('admin/search') }}">SEARCH</a></li>
-                <li class="manage-wrapper">
-                    <a class="manage-button" id="manageButton">MANAGEMENT</a>
-                    <div class="manage-popup" id="managePopup">
-                        <a href="{{ url('admin/management/user') }}">User</a>
-                        <a href="{{ url('admin/management/news') }}">News</a>
-                        <a href="{{ url('admin/management/comments') }}">Comments</a>
-                    </div>
-                </li>
-                <li><a href="{{ url('admin/account') }}" class="account">ACCOUNT</a></li>
-            </ul>
-        </nav>
-    </header>
+    @include('partials.admin_navigation')
 
     <main>
         <article class="article-box">
@@ -34,7 +21,7 @@
             @if($news->image)
                 <img src="{{ asset('images/' . $news->image) }}" alt="{{ $news->title }}">
             @else
-                <img src="{{ asset('images/default-news.jpg') }}" alt="Default News Image">
+                <img src="{{ asset('images/default-news.jpg') }}" alt="Gambar Berita Default">
             @endif
             
             <div class="news-content">
@@ -42,7 +29,7 @@
             </div>
 
             <div class="author-box">
-                <p><b>Dibuat oleh:</b> {{ $news->user->userName ?? 'Unknown' }}</p>
+                <p><b>Dibuat oleh:</b> {{ $news->user->userName ?? 'Tidak Diketahui' }}</p>
                 <p><b>Tanggal:</b> {{ \Carbon\Carbon::parse($news->postDate)->format('d F Y H:i') }}</p>
             </div>
 
@@ -138,7 +125,7 @@
         }
 
         function redirectToLogin() {
-            window.location.href = "{{ url('/admin/login') }}";
+            window.location.href = "{{ url('/login') }}";
         }
 
         // Modified handler functions - UNTUK ADMIN TIDAK BUTUH LOGIN REQUIRED
@@ -304,6 +291,19 @@
                 closeLoginRequiredPopup();
             }
         });
+    </script>
+    
+    <script>
+      // Prevent cache issues - force fresh page load
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+          window.location.reload(true);
+        }
+      });
+      
+      if (window.performance && window.performance.navigation.type === 2) {
+        window.location.reload(true);
+      }
     </script>
 </body>
 </html>

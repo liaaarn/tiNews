@@ -9,26 +9,26 @@ use Illuminate\Support\Str;
 
 class SearchController extends Controller
 {
-    // Search untuk public (yang sudah ada)
+    // Search untuk public (yang sudah ada) - hanya approved/published
     public function search(Request $request)
     {
-        return $this->performSearch($request, 'search');
+        return $this->performSearch($request, 'search', true);
     }
 
-    // Search untuk admin
+    // Search untuk admin - semua status termasuk waiting
     public function adminSearch(Request $request)
     {
-        return $this->performSearch($request, 'admin.search');
+        return $this->performSearch($request, 'admin.search', false);
     }
 
-    // Search untuk user
+    // Search untuk user - hanya approved/published
     public function userSearch(Request $request)
     {
-        return $this->performSearch($request, 'user.search');
+        return $this->performSearch($request, 'user.search', true);
     }
 
     // Method utama untuk pencarian
-    private function performSearch(Request $request, $viewName)
+    private function performSearch(Request $request, $viewName, $onlyApproved = false)
     {
         $keyword = $request->input('keyword', '');
         
@@ -39,15 +39,24 @@ class SearchController extends Controller
             $keywords = array_filter(preg_split('/\s+/', $keyword));
             
             // Cari berita berdasarkan judul atau konten
-            $newsResults = News::with('user')
+            $query = News::with('user')
                 ->where(function($query) use ($keywords) {
                     foreach ($keywords as $word) {
                         $query->orWhere('title', 'like', '%' . $word . '%')
                               ->orWhere('konten', 'like', '%' . $word . '%');
                     }
-                })
-                ->orderBy('postDate', 'desc')
-                ->get();
+                });
+            
+            // Filter berdasarkan status untuk public/user search
+            if ($onlyApproved) {
+                $query->where(function($q) {
+                    $q->where('status', 'approved')
+                      ->orWhere('status', 'published')
+                      ->orWhereNull('status'); // Untuk backward compatibility dengan data lama
+                });
+            }
+            
+            $newsResults = $query->orderBy('postDate', 'desc')->get();
             
             // Proses setiap hasil untuk mendapatkan kalimat yang mengandung keyword
             $results = $newsResults->map(function($news) use ($keywords) {
@@ -70,10 +79,13 @@ class SearchController extends Controller
             });
         }
         
-        return view($viewName, [
+        return response(view($viewName, [
             'results' => $results,
             'keyword' => $keyword
-        ]);
+        ]))
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
     }
     
     // Method lainnya tetap sama...

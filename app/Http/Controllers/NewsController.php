@@ -18,34 +18,60 @@ class NewsController extends Controller
     /**
      * TAMPILAN UTAMA NEWS (Public) - Menampilkan berita terbaru
      */
-    public function indexView()
+    public function indexView(Request $request)
     {
         try {
-            // Ambil semua berita terurut dari yang terbaru
+            // Jika ada parameter logout, pastikan session benar-benar dihapus
+            if ($request->has('logout')) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+            
+            // Ambil semua berita yang sudah approved/published, terurut dari yang terbaru
+            // Pastikan berita terbaru (berdasarkan postDate) muncul di bagian besar
             $allNews = News::with('user')
+                          ->where(function($query) {
+                              $query->where('status', 'approved')
+                                    ->orWhere('status', 'published')
+                                    ->orWhereNull('status'); // Untuk backward compatibility dengan data lama
+                          })
                           ->orderBy('postDate', 'desc')
+                          ->orderBy('newsID', 'desc') // Secondary sort untuk memastikan konsistensi
                           ->get();
 
             // Kelompokkan berita menjadi chunks of 9
+            // Berita terbaru (index 0) akan muncul di bagian besar
             $newsChunks = $allNews->chunk(9);
 
-            return view('user.news', compact('newsChunks'));
+            // Gunakan view news (public) karena sudah menggunakan navigation dinamis
+            // Navigation akan otomatis menyesuaikan berdasarkan auth status
+            return response(view('news', compact('newsChunks')))
+                ->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache')
+                ->header('Expires', '0');
 
         } catch (\Exception $e) {
             // Fallback jika ada error
             $newsChunks = collect();
-            return view('user.news', compact('newsChunks'));
+            return view('news', compact('newsChunks'));
         }
     }
 
     /**
      * TAMPILAN DETAIL NEWS - Menampilkan satu berita lengkap
+     * Hanya menampilkan berita yang sudah approved/published untuk user biasa
      */
     public function showView($id)
     {
         $news = News::with(['user', 'comments' => function($query) {
             $query->where('status', 'active')->with('user');
         }])
+        ->where(function($query) {
+            $query->where('status', 'approved')
+                  ->orWhere('status', 'published')
+                  ->orWhereNull('status'); // Untuk backward compatibility dengan data lama
+        })
         ->findOrFail($id);
 
         return view('readMore', compact('news'));
@@ -106,9 +132,17 @@ class NewsController extends Controller
     public function adminComment(Request $request, $id)
     {
         try {
+            // Pastikan user sudah login
+            if (!Auth::check()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda harus login untuk berkomentar'
+                ], 401);
+            }
+
             $comment = Comment::create([
                 'newsID' => $id,
-                'userID' => 1,
+                'userID' => Auth::id(),
                 'content' => $request->content,
                 'date' => now(),
                 'status' => 'active'
@@ -214,33 +248,66 @@ class NewsController extends Controller
             // Handle image upload
             $imagePath = null;
             if ($request->hasFile('image')) {
-                $image = $request->file('image');
-                
-                // Gunakan nama asli file
-                $imageName = $image->getClientOriginalName();
-                
-                // Cek jika file dengan nama yang sama sudah ada, tambahkan timestamp
-                if (file_exists(public_path('images/' . $imageName))) {
-                    $imageName = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME) 
-                               . '_' . time() 
-                               . '.' . $image->getClientOriginalExtension();
+                try {
+                    $image = $request->file('image');
+                    
+                    // Validasi bahwa ini benar-benar file image
+                    if (!$image->isValid()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'File gambar tidak valid'
+                        ], 400);
+                    }
+                    
+                    // Gunakan nama asli file dengan timestamp untuk menghindari konflik
+                    $originalName = $image->getClientOriginalName();
+                    $extension = $image->getClientOriginalExtension();
+                    $imageName = pathinfo($originalName, PATHINFO_FILENAME) . '_' . time() . '.' . $extension;
+                    
+                    // Pastikan folder images ada
+                    $imagesPath = public_path('images');
+                    if (!file_exists($imagesPath)) {
+                        mkdir($imagesPath, 0777, true);
+                    }
+                    
+                    // Pindahkan file ke folder images
+                    $image->move($imagesPath, $imageName);
+                    
+                    // Verifikasi file berhasil dipindahkan
+                    if (!file_exists($imagesPath . '/' . $imageName)) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Gagal menyimpan file gambar'
+                        ], 500);
+                    }
+                    
+                    // Simpan hanya nama file, bukan path lengkap
+                    $imagePath = $imageName;
+                } catch (\Exception $e) {
+                    \Log::error('Image upload error: ' . $e->getMessage());
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Gagal mengunggah gambar: ' . $e->getMessage()
+                    ], 500);
                 }
-                
-                // Pastikan folder images ada
-                if (!file_exists(public_path('images'))) {
-                    mkdir(public_path('images'), 0777, true);
-                }
-                
-                $image->move(public_path('images'), $imageName);
-                
-                // Simpan hanya nama file, bukan path lengkap
-                $imagePath = $imageName;
             }
 
-            // Untuk testing, gunakan userID 1 (admin) jika tidak ada user login
-            $userID = Auth::id() ?? 1;
+            // Cek apakah user sudah login
+            if (!Auth::check()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda harus login untuk membuat berita'
+                ], 401);
+            }
 
-            // Create news - TANPA editableContent
+            // Ambil user yang sedang login
+            $user = Auth::user();
+            $userID = $user->userID;
+            
+            // Status: 'published' untuk admin, 'waiting' untuk user biasa
+            $status = ($user->role === 'admin') ? 'published' : 'waiting';
+
+            // Create news dengan status
             $news = News::create([
                 'userID' => $userID,
                 'title' => $request->title,
@@ -248,15 +315,21 @@ class NewsController extends Controller
                 'image' => $imagePath,
                 'postDate' => now(),
                 'likes' => 0,
-                'share' => 0
+                'share' => 0,
+                'status' => $status
             ]);
 
             // Load user relationship
             $news->load('user');
+            
+            // Pesan berbeda untuk admin dan user biasa
+            $message = ($user->role === 'admin') 
+                ? 'Berita berhasil dibuat dan langsung dipublikasikan!' 
+                : 'Berita berhasil dibuat! Berita Anda sedang menunggu persetujuan admin sebelum dipublikasikan.';
 
             return response()->json([
                 'success' => true,
-                'message' => 'News created successfully',
+                'message' => $message,
                 'data' => $news
             ], 201);
 
@@ -735,9 +808,15 @@ public function userComment(Request $request, $id)
             ], 400);
         }
 
-        // Gunakan Auth untuk get user yang sedang login
-        // Jika belum ada sistem auth, gunakan default userID
-        $userID = Auth::check() ? Auth::id() : 2; // Default ke userID 2
+        // Cek apakah user sudah login
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan login terlebih dahulu untuk memberikan komentar'
+            ], 401);
+        }
+        
+        $userID = Auth::id();
 
         $comment = Comment::create([
             'newsID' => $id,

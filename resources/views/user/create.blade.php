@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Create Account</title>
+    <title>Buat Akun</title>
   </head>
   <link rel="stylesheet" href="{{ asset('css/user/create.css') }}" />
 
@@ -21,24 +21,24 @@
     <div class="line"></div>
 
     <div class="create-box">
-  <h2>Create Account</h2>
+  <h2>Buat Akun</h2>
   <form id="createForm" action="{{ route('user.register.process') }}" method="POST">
     @csrf
 
-    <label for="userName">Username</label>
+    <label for="userName">Nama Pengguna</label>
     <input type="text" id="userName" name="userName" required autocomplete="username" />
 
     <label for="email">Email</label>
     <input type="email" id="email" name="email" required autocomplete="email" />
 
-    <label for="password">Password</label>
+    <label for="password">Kata Sandi</label>
     <input type="password" id="password" name="password" required autocomplete="new-password" />
 
-    <button type="submit">Create Account</button>
+    <button type="submit">Buat Akun</button>
 </form>
 
 
-  <button type="button" id="loginBtn">Login Account</button>
+  <button type="button" id="loginBtn">Masuk ke Akun</button>
 
   <p id="errorMessage" style="color:red; margin-top:10px;"></p>
   <p id="successMessage" style="color:green; margin-top:10px;"></p>

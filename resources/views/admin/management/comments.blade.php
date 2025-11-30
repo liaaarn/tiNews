@@ -3,73 +3,213 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Comments Management</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/management/manageComments.css') }}" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Manajemen Komentar</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/management/manageComments.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .search-filter-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        .search-filter-section .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-filter-section label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            font-size: 13px;
+        }
+        .search-filter-section input,
+        .search-filter-section select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .btn-search {
+            padding: 8px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-search:hover {
+            background-color: #0056b3;
+        }
+        .btn-reset {
+            padding: 8px 20px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-reset:hover {
+            background-color: #545b62;
+            color: white;
+        }
+        table th {
+            cursor: pointer;
+            user-select: none;
+        }
+        table th:hover {
+            background-color: #e9ecef;
+        }
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 10px;
+        }
+    </style>
 </head>
 
 <body>
-    <header>
-        <div class="topbar"></div>
-        <div class="line"></div>
-        <h1>TI Unpad News Hub</h1>
-        <nav>
-            <ul>
-                <li><a href="{{ url('admin/news') }}">NEWS</a></li>
-                <li><a href="{{ url('admin/search') }}">SEARCH</a></li>
-                <li class="manage-wrapper">
-                    <a class="manage-button" id="manageButton">MANAGEMENT</a>
-                    <div class="manage-popup" id="managePopup">
-                        <a href="{{ url('admin/management/user') }}">User</a>
-                        <a href="{{ url('admin/management/news') }}">News</a>
-                        <a href="{{ url('admin/management/comments') }}">Comments</a>
-                    </div>
-                </li>
-                <li><a href="{{ url('admin/account') }}">ACCOUNT</a>
-            </li>
-            </ul>
-        </nav>
-    </header>
+    @include('partials.admin_navigation')
 
     <section class="table-section">
-        <h4>Management Comments</h4>
+        <h4>Manajemen Komentar</h4>
+        
+        <!-- Search, Filter, and Sort Section -->
+        <form method="GET" action="{{ route('admin.management.comments') }}" id="searchForm">
+            <div class="search-filter-section">
+                <div class="form-group">
+                    <label for="search">Cari</label>
+                    <input type="text" id="search" name="search" placeholder="Cari berdasarkan ID, Konten, atau User" 
+                           value="{{ request('search') }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Filter berdasarkan Status</label>
+                    <select id="status" name="status">
+                        <option value="">Semua Status</option>
+                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="hidden" {{ request('status') == 'hidden' ? 'selected' : '' }}>Tersembunyi</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="news_id">Filter berdasarkan ID Berita</label>
+                    <input type="number" id="news_id" name="news_id" placeholder="ID Berita" 
+                           value="{{ request('news_id') }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_role">Filter berdasarkan Role User</label>
+                    <select id="user_role" name="user_role">
+                        <option value="">Semua Role</option>
+                        <option value="admin" {{ request('user_role') == 'admin' ? 'selected' : '' }}>Admin</option>
+                        <option value="user" {{ request('user_role') == 'user' ? 'selected' : '' }}>User</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort_by">Urutkan Berdasarkan</label>
+                    <select id="sort_by" name="sort_by">
+                        <option value="date" {{ request('sort_by') == 'date' ? 'selected' : '' }}>Tanggal</option>
+                        <option value="commentID" {{ request('sort_by') == 'commentID' ? 'selected' : '' }}>ID Komentar</option>
+                        <option value="newsID" {{ request('sort_by') == 'newsID' ? 'selected' : '' }}>ID Berita</option>
+                        <option value="userID" {{ request('sort_by') == 'userID' ? 'selected' : '' }}>ID User</option>
+                        <option value="status" {{ request('sort_by') == 'status' ? 'selected' : '' }}>Status</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort_order">Urutan</label>
+                    <select id="sort_order" name="sort_order">
+                        <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>Turun</option>
+                        <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>Naik</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn-search">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <a href="{{ route('admin.management.comments') }}" class="btn-reset">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+        
         <table>
             <thead>
                 <tr>
-                    <th>Comment ID</th>
-                    <th>News ID</th>
-                    <th>User ID</th>
-                    <th>Date</th>
-                    <th>Content</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th onclick="sortTable('commentID')" style="cursor: pointer;">
+                        ID Komentar
+                        <span class="sort-icon">{{ request('sort_by') == 'commentID' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('newsID')" style="cursor: pointer;">
+                        ID Berita
+                        <span class="sort-icon">{{ request('sort_by') == 'newsID' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('userID')" style="cursor: pointer;">
+                        ID User
+                        <span class="sort-icon">{{ request('sort_by') == 'userID' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('date')" style="cursor: pointer;">
+                        Tanggal
+                        <span class="sort-icon">{{ request('sort_by') == 'date' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th>Konten</th>
+                    <th onclick="sortTable('status')" style="cursor: pointer;">
+                        Status
+                        <span class="sort-icon">{{ request('sort_by') == 'status' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             
             <tbody>
-                @foreach($comments as $comment)
+                @forelse($comments as $comment)
                 <tr id="comment-row-{{ $comment->commentID }}">
                     <td>{{ $comment->commentID }}</td>
-                    <td>{{ $comment->newsID }}</td>
+                    <td>
+                        <a href="{{ url('/admin/news/' . $comment->newsID) }}" style="color: #007bff; text-decoration: none; font-weight: 500;" onmouseover="this.style.textDecoration='underline'; this.style.color='#0056b3';" onmouseout="this.style.textDecoration='none'; this.style.color='#007bff';">
+                            {{ $comment->newsID }}
+                        </a>
+                    </td>
                     <td>{{ $comment->userID }}</td>
                     <td>{{ \Carbon\Carbon::parse($comment->date)->format('d-m-Y') }}</td>
                     <td>{{ $comment->content }}</td>
                     <td>
                         <div class="status-dropdown">
                             <button class="status-btn status-{{ $comment->status }}" onclick="toggleDropdown({{ $comment->commentID }})">
-                                {{ ucfirst($comment->status) }}
+                                @php
+                                    $statusText = [
+                                        'active' => 'Aktif',
+                                        'hidden' => 'Tersembunyi'
+                                    ];
+                                    echo $statusText[$comment->status] ?? ucfirst($comment->status);
+                                @endphp
                                 <i class="bi bi-chevron-down"></i>
                             </button>
                             <div class="dropdown-menu" id="dropdown-{{ $comment->commentID }}">
                                 <button class="dropdown-item" onclick="changeStatus({{ $comment->commentID }}, 'active', '{{ $comment->content }}')">
                                     <span class="status-dot status-active"></span>
-                                    Active
+                                    Aktif
                                 </button>
                                 <button class="dropdown-item" onclick="changeStatus({{ $comment->commentID }}, 'hidden', '{{ $comment->content }}')">
                                     <span class="status-dot status-hidden"></span>
-                                    Hidden
+                                    Tersembunyi
                                 </button>
                             </div>
                         </div>
@@ -80,7 +220,13 @@
                         </button>
                     </td>
                 </tr>
-                @endforeach
+                @empty
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 20px;">
+                        Tidak ada komentar ditemukan.
+                    </td>
+                </tr>
+                @endforelse
             </tbody>
         </table>
     </section>
@@ -89,11 +235,11 @@
     <div id="deleteModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h5>Konfirmasi Hapus Comment</h5>
+                <h5>Konfirmasi Hapus Komentar</h5>
                 <span class="close" onclick="closeDeleteModal()">&times;</span>
             </div>
             <div class="modal-body">
-                <p>Apakah Anda yakin untuk menghapus comment:</p>
+                <p>Apakah Anda yakin untuk menghapus komentar:</p>
                 <p><strong>"<span id="deleteCommentContent"></span>"</strong></p>
                 <p>(ID: <strong id="deleteCommentID"></strong>)?</p>
             </div>
@@ -112,7 +258,7 @@
                 <span class="close" onclick="closeStatusModal()">&times;</span>
             </div>
             <div class="modal-body">
-                <p>Apakah Anda yakin ingin mengubah status comment:</p>
+                <p>Apakah Anda yakin ingin mengubah status komentar:</p>
                 <p><strong>"<span id="statusCommentContent"></span>"</strong></p>
                 <p>menjadi <strong><span id="statusNewStatus"></span></strong>?</p>
             </div>
@@ -126,6 +272,17 @@
     <footer>@tiunpadnewshub@mail.unpad.ac.id</footer>
 
     <script>
+        // Sort table function
+        function sortTable(column) {
+            const form = document.getElementById('searchForm');
+            const currentSort = form.querySelector('[name="sort_by"]').value;
+            const currentOrder = form.querySelector('[name="sort_order"]').value;
+            
+            form.querySelector('[name="sort_by"]').value = column;
+            form.querySelector('[name="sort_order"]').value = (currentSort === column && currentOrder === 'asc') ? 'desc' : 'asc';
+            form.submit();
+        }
+
         let commentToDelete = null;
         let commentToUpdate = null;
         let newStatus = null;
@@ -171,14 +328,14 @@
                     if (commentRow) {
                         commentRow.remove();
                     }
-                    alert('Comment berhasil dihapus!');
+                    alert('Komentar berhasil dihapus!');
                 } else {
-                    alert('Gagal menghapus comment: ' + data.message);
+                    alert('Gagal menghapus komentar: ' + data.message);
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan saat menghapus comment: ' + error.message);
+                alert('Terjadi kesalahan saat menghapus komentar: ' + error.message);
             })
             .finally(() => {
                 closeDeleteModal();
@@ -204,7 +361,11 @@
             newStatus = status;
             
             document.getElementById('statusCommentContent').textContent = content;
-            document.getElementById('statusNewStatus').textContent = status;
+            const statusTextMap = {
+                'active': 'Aktif',
+                'hidden': 'Tersembunyi'
+            };
+            document.getElementById('statusNewStatus').textContent = statusTextMap[status] || status;
             document.getElementById('statusModal').style.display = 'block';
             
             // Close dropdown
@@ -251,16 +412,20 @@
                         // Add new status class
                         statusBtn.classList.add(`status-${newStatus}`);
                         // Update text
-                        statusBtn.innerHTML = `${ucfirst(newStatus)} <i class="bi bi-chevron-down"></i>`;
+                        const statusTextMap = {
+                            'active': 'Aktif',
+                            'hidden': 'Tersembunyi'
+                        };
+                        statusBtn.innerHTML = `${statusTextMap[newStatus] || ucfirst(newStatus)} <i class="bi bi-chevron-down"></i>`;
                     }
-                    alert('Status comment berhasil diubah!');
+                    alert('Status komentar berhasil diubah!');
                 } else {
-                    alert('Gagal mengubah status comment: ' + data.message);
+                    alert('Gagal mengubah status komentar: ' + data.message);
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan saat mengubah status comment: ' + error.message);
+                alert('Terjadi kesalahan saat mengubah status komentar: ' + error.message);
             })
             .finally(() => {
                 closeStatusModal();
@@ -309,7 +474,18 @@
             }
         });
     </script>
-
     
+    <script>
+      // Prevent cache issues - force fresh page load
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+          window.location.reload(true);
+        }
+      });
+      
+      if (window.performance && window.performance.navigation.type === 2) {
+        window.location.reload(true);
+      }
+    </script>
 </body>
 </html>

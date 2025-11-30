@@ -93,9 +93,14 @@ form textarea {
 
 .form-actions {
     display: flex;
+    flex-direction: column;
     justify-content: flex-end;
-    align-items: center;
+    align-items: flex-end;
     gap: 10px;
+}
+
+.form-actions > *:not(#imagePreview) {
+    align-self: flex-end;
 }
 
 .upload-btn {
@@ -123,6 +128,35 @@ form textarea {
 
 #submitBtn:hover {
     background-color: #3f5837;
+}
+
+#imagePreview {
+    width: 100%;
+    margin-top: 15px;
+    text-align: center;
+}
+
+#imagePreview img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    margin-bottom: 10px;
+}
+
+#removeImageBtn {
+    padding: 8px 20px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+#removeImageBtn:hover {
+    background-color: #c82333;
 }
 
 footer {

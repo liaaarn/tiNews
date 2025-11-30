@@ -3,24 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>TI Unpad News Hub - Search</title>
     <link rel="stylesheet" href="{{ asset('css/search.css') }}" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   </head>
   <body>
-    <header>
-      <div class="topbar"></div>
-      <div class="line"></div>
-      <h1>TI Unpad News Hub</h1>
-      <nav>
-        <ul>
-          <li><a href="{{ url('/news') }}">NEWS</a></li>
-          <li><a href="" class="active">SEARCH</a></li>
-          <li><a href="{{ url('/login') }}">LOGIN</a></li>
-          <li><a href="{{ url('/contactUs') }}">CONTACT US</a></li>
-        </ul>
-      </nav>
-    </header>
+    @include('partials.navigation')
 
     <section class="search-section">
       <form action="{{ url('/search') }}" method="GET" id="searchForm">
@@ -53,7 +42,7 @@
                 @endif
               </p>
               
-              <a href="{{ url('/news/' . $news->newsID) }}">read more</a>
+              <a href="{{ url('/news/' . $news->newsID) }}">baca selengkapnya</a>
             </div>
           @endforeach
         @elseif(isset($keyword) && !empty($keyword))

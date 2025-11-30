@@ -20,7 +20,8 @@ class News extends Model
         'image',
         'postDate',
         'likes',
-        'share'
+        'share',
+        'status'
     ];
 
     protected $casts = [
@@ -41,6 +42,42 @@ class News extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'userID', 'userID');
+    }
+
+    /**
+     * Helper method untuk cek apakah news dibuat oleh admin
+     * Sekarang cek langsung dari role user
+     */
+    public function isFromAdmin()
+    {
+        return $this->user && $this->user->role === 'admin';
+    }
+
+    /**
+     * Helper method untuk mendapatkan adminID dari userID
+     * Returns userID jika role admin, null jika bukan
+     */
+    public function getAdminID()
+    {
+        if ($this->isFromAdmin()) {
+            return $this->userID;
+        }
+        return null;
+    }
+
+    /**
+     * Helper method untuk mendapatkan author info (user atau admin)
+     * Sekarang semua user ada di tabel Users dengan kolom role
+     */
+    public function getAuthorInfo()
+    {
+        if ($this->user) {
+            $isAdmin = $this->user->role === 'admin';
+            return $isAdmin 
+                ? 'Admin: ' . $this->user->userName . ' (#' . $this->user->userID . ')'
+                : $this->user->userName;
+        }
+        return 'User #' . $this->userID;
     }
 
     public function comments()

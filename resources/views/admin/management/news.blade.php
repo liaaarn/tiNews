@@ -3,68 +3,240 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>News Management</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/management/manageNews.css') }}" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Manajemen Berita</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/management/manageNews.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .search-filter-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        .search-filter-section .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-filter-section label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            font-size: 13px;
+        }
+        .search-filter-section input,
+        .search-filter-section select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .btn-search {
+            padding: 8px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-search:hover {
+            background-color: #0056b3;
+        }
+        .btn-reset {
+            padding: 8px 20px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-reset:hover {
+            background-color: #545b62;
+            color: white;
+        }
+        table th {
+            cursor: pointer;
+            user-select: none;
+        }
+        table th:hover {
+            background-color: #e9ecef;
+        }
+        .sort-icon {
+            margin-left: 5px;
+            font-size: 10px;
+        }
+    </style>
 </head>
 
 <body>
-    <header>
-        <div class="topbar"></div>
-        <div class="line"></div>
-        <h1>TI Unpad News Hub</h1>
-
-        <nav>
-            <ul>
-                <li><a href="{{ url('admin/news') }}">NEWS</a></li>
-                <li><a href="{{ url('admin/search') }}">SEARCH</a></li>
-
-                <li class="manage-wrapper">
-                    <a class="manage-button" id="manageButton">MANAGEMENT</a>
-                    <div class="manage-popup" id="managePopup">
-                        <a href="{{ url('admin/management/user') }}">User</a>
-                        <a href="{{ url('admin/management/news') }}">News</a>
-                        <a href="{{ url('admin/management/comments') }}">Comments</a>
-                    </div>
-                </li>
-
-                <li><a href="{{ url('admin/account') }}">ACCOUNT</a></li>
-            </ul>
-        </nav>
-    </header>
+    @include('partials.admin_navigation')
 
     <section class="table-section">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>Management News</h4>
+            <h4>Manajemen Berita</h4>
             <button class="btn" onclick="openCreateNewsModal()" style="background-color: #045B6C; color: white;"><i class="bi bi-plus-circle"></i> Buat Berita Baru</button>
         </div>
+        
+        <!-- Search, Filter, and Sort Section -->
+        <form method="GET" action="{{ route('admin.management.news') }}" id="searchForm">
+            <div class="search-filter-section">
+                <div class="form-group">
+                    <label for="search">Cari</label>
+                    <input type="text" id="search" name="search" placeholder="Cari berdasarkan ID, Judul, atau Konten" 
+                           value="{{ request('search') }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Filter berdasarkan Status</label>
+                    <select id="status" name="status">
+                        <option value="">Semua Status</option>
+                        <option value="waiting" {{ request('status') == 'waiting' ? 'selected' : '' }}>Menunggu</option>
+                        <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>Disetujui</option>
+                        <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="author_type">Filter berdasarkan Pembuat</label>
+                    <select id="author_type" name="author_type">
+                        <option value="">Semua Pembuat</option>
+                        <option value="admin" {{ request('author_type') == 'admin' ? 'selected' : '' }}>Admin</option>
+                        <option value="user" {{ request('author_type') == 'user' ? 'selected' : '' }}>User</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort_by">Urutkan Berdasarkan</label>
+                    <select id="sort_by" name="sort_by">
+                        <option value="postDate" {{ request('sort_by') == 'postDate' ? 'selected' : '' }}>Tanggal Posting</option>
+                        <option value="newsID" {{ request('sort_by') == 'newsID' ? 'selected' : '' }}>ID Berita</option>
+                        <option value="title" {{ request('sort_by') == 'title' ? 'selected' : '' }}>Judul</option>
+                        <option value="status" {{ request('sort_by') == 'status' ? 'selected' : '' }}>Status</option>
+                        <option value="likes" {{ request('sort_by') == 'likes' ? 'selected' : '' }}>Jumlah Suka</option>
+                        <option value="share" {{ request('sort_by') == 'share' ? 'selected' : '' }}>Jumlah Bagikan</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort_order">Urutan</label>
+                    <select id="sort_order" name="sort_order">
+                        <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>Turun</option>
+                        <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>Naik</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn-search">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <a href="{{ route('admin.management.news') }}" class="btn-reset">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+        
         <table>
             <thead>
                 <tr>
-                    <th>News ID</th>
-                    <th>User ID</th>
-                    <th>Title</th>
-                    <th>Content</th>
-                    <th>Post Date</th>
-                    <th>Likes</th>
-                    <th>Share</th>
-                    <th>Action</th>
+                    <th onclick="sortTable('newsID')" style="cursor: pointer;">
+                        ID Berita
+                        <span class="sort-icon">{{ request('sort_by') == 'newsID' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th>Pembuat</th>
+                    <th onclick="sortTable('title')" style="cursor: pointer;">
+                        Judul
+                        <span class="sort-icon">{{ request('sort_by') == 'title' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th>Konten</th>
+                    <th onclick="sortTable('status')" style="cursor: pointer;">
+                        Status
+                        <span class="sort-icon">{{ request('sort_by') == 'status' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('postDate')" style="cursor: pointer;">
+                        Tanggal Posting
+                        <span class="sort-icon">{{ request('sort_by') == 'postDate' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('likes')" style="cursor: pointer;">
+                        Suka
+                        <span class="sort-icon">{{ request('sort_by') == 'likes' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th onclick="sortTable('share')" style="cursor: pointer;">
+                        Bagikan
+                        <span class="sort-icon">{{ request('sort_by') == 'share' ? (request('sort_order') == 'asc' ? '↑' : '↓') : '' }}</span>
+                    </th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             
             <tbody>
-                @foreach($news as $item)
+                @forelse($news as $item)
                 <tr id="news-row-{{ $item->newsID }}">
                     <td>{{ $item->newsID }}</td>
-                    <td>{{ $item->userID }}</td>
+                    <td>
+                        @php
+                            // Deteksi apakah berita dibuat oleh admin atau user berdasarkan role
+                            $user = $item->user;
+                            if ($user) {
+                                if ($user->role === 'admin') {
+                                    echo '<span style="color: #dc3545; font-weight: bold;">Admin: ' . $user->userName . ' (#' . $user->userID . ')</span>';
+                                } else {
+                                    echo '<span style="color: #333;">User: ' . $user->userName . ' (#' . $user->userID . ')</span>';
+                                }
+                            } else {
+                                echo 'User #' . $item->userID;
+                            }
+                        @endphp
+                    </td>
                     <td>{{ $item->title }}</td>
                     <td>{{ Str::limit($item->konten, 50) }}</td>
+                    <td>
+                        @php
+                            $status = $item->status ?? 'waiting';
+                            $statusColors = [
+                                'waiting' => 'warning',
+                                'approved' => 'success',
+                                'published' => 'success',
+                                'rejected' => 'danger'
+                            ];
+                            $statusText = [
+                                'waiting' => 'Menunggu',
+                                'approved' => 'Disetujui',
+                                'published' => 'Disetujui',
+                                'rejected' => 'Ditolak'
+                            ];
+                            $color = $statusColors[$status] ?? 'secondary';
+                            $text = $statusText[$status] ?? ucfirst($status);
+                        @endphp
+                        <span class="badge bg-{{ $color }}" style="padding: 5px 10px; border-radius: 4px; font-size: 12px;">
+                            {{ $text }}
+                        </span>
+                    </td>
                     <td>{{ \Carbon\Carbon::parse($item->postDate)->format('d-m-Y') }}</td>
                     <td>{{ $item->likes }}</td>
                     <td>{{ $item->share }}</td>
                     <td class="table-action">
+                        @if($status === 'waiting')
+                            <button class="action-btn btn-success" onclick="approveNews({{ $item->newsID }})" title="Setujui" style="background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px;">
+                                <i class="bi bi-check-circle"></i>
+                            </button>
+                            <button class="action-btn btn-danger" onclick="rejectNews({{ $item->newsID }})" title="Tolak" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px;">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        @endif
                         <button class="action-btn btn-trash" onclick="confirmDelete({{ $item->newsID }}, '{{ $item->title }}')">
                             <i class="bi bi-trash"></i>
                         </button>
@@ -78,7 +250,13 @@
                         </a>
                     </td>
                 </tr>
-                @endforeach
+                @empty
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 20px;">
+                        Tidak ada berita ditemukan.
+                    </td>
+                </tr>
+                @endforelse
             </tbody>
         </table>
     </section>
@@ -119,11 +297,11 @@
     <div id="deleteModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h5>Konfirmasi Hapus News</h5>
+                <h5>Konfirmasi Hapus Berita</h5>
                 <span class="close" onclick="closeDeleteModal()">&times;</span>
             </div>
             <div class="modal-body">
-                <p>Apakah Anda yakin untuk menghapus news <strong id="deleteNewsTitle"></strong> (ID: <strong id="deleteNewsID"></strong>)?</p>
+                <p>Apakah Anda yakin untuk menghapus berita <strong id="deleteNewsTitle"></strong> (ID: <strong id="deleteNewsID"></strong>)?</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Batal</button>
@@ -136,7 +314,7 @@
     <div id="editModal" class="modal" style="display: none;">
         <div class="modal-content" style="width: 600px;">
             <div class="modal-header">
-                <h5>Edit News</h5>
+                <h5>Edit Berita</h5>
                 <span class="close" onclick="closeEditModal()">&times;</span>
             </div>
             <div class="modal-body">
@@ -161,6 +339,16 @@
     <footer>@tiunpadnewshub@mail.unpad.ac.id</footer>
 
     <script>
+        // Sort table function
+        function sortTable(column) {
+            const form = document.getElementById('searchForm');
+            const currentSort = form.querySelector('[name="sort_by"]').value;
+            const currentOrder = form.querySelector('[name="sort_order"]').value;
+            
+            form.querySelector('[name="sort_by"]').value = column;
+            form.querySelector('[name="sort_order"]').value = (currentSort === column && currentOrder === 'asc') ? 'desc' : 'asc';
+            form.submit();
+        }
 
         // ===== EDIT FUNCTIONS =====
         function editNews(newsID, title, content) {
@@ -217,15 +405,15 @@
                     if (titleCell) titleCell.textContent = title;
                     if (contentCell) contentCell.textContent = content.substring(0, 50) + '...';
                     
-                    alert('News berhasil diupdate!');
+                    alert('Berita berhasil diperbarui!');
                     closeEditModal();
                 } else {
-                    alert('Gagal update news: ' + data.message);
+                    alert('Gagal memperbarui berita: ' + data.message);
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan saat update news: ' + error.message);
+                alert('Terjadi kesalahan saat memperbarui berita: ' + error.message);
             });
         });
 
@@ -270,19 +458,80 @@
                     if (newsRow) {
                         newsRow.remove();
                     }
-                    alert('News berhasil dihapus!');
+                    alert('Berita berhasil dihapus!');
                 } else {
-                    alert('Gagal menghapus news: ' + data.message);
+                    alert('Gagal menghapus berita: ' + data.message);
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Terjadi kesalahan saat menghapus news: ' + error.message);
+                alert('Terjadi kesalahan saat menghapus berita: ' + error.message);
             })
             .finally(() => {
                 closeDeleteModal();
             });
         });
+
+        // ===== APPROVE/REJECT FUNCTIONS =====
+        function approveNews(newsID) {
+            if (!confirm('Apakah Anda yakin ingin menyetujui berita ini?')) {
+                return;
+            }
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            fetch(`/admin/management/news/${newsID}/approve`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Berita berhasil disetujui!');
+                    location.reload();
+                } else {
+                    alert('Gagal menyetujui berita: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menyetujui berita: ' + error.message);
+            });
+        }
+
+        function rejectNews(newsID) {
+            if (!confirm('Apakah Anda yakin ingin menolak berita ini?')) {
+                return;
+            }
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            fetch(`/admin/management/news/${newsID}/reject`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Berita berhasil ditolak!');
+                    location.reload();
+                } else {
+                    alert('Gagal menolak berita: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menolak berita: ' + error.message);
+            });
+        }
 
             // ===== CREATE NEWS FUNCTIONS =====
         function openCreateNewsModal() {
@@ -353,6 +602,19 @@
                 managePopup.style.display = 'none';
             }
         });
+    </script>
+    
+    <script>
+      // Prevent cache issues - force fresh page load
+      window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+          window.location.reload(true);
+        }
+      });
+      
+      if (window.performance && window.performance.navigation.type === 2) {
+        window.location.reload(true);
+      }
     </script>
 </body>
 </html>

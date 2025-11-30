@@ -5,38 +5,40 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\Admin;
+use Illuminate\Support\Facades\Auth;
 
 class AdminMiddleware
 {
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        // Cek jika user terautentikasi
-        if (!auth()->check()) {
+        try {
+            // Cek jika user terautentikasi dan memiliki role admin
+            if (!Auth::check() || Auth::user()->role !== 'admin') {
+                // Jika request adalah AJAX, return JSON
+                if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthorized. Please login first.'
+                        'message' => 'Unauthorized. Please login as admin first.'
             ], 401);
         }
 
-        $user = auth()->user();
+                // Redirect ke halaman login dengan redirect parameter
+                $redirectUrl = urlencode($request->fullUrl());
+                return redirect()->route('login', ['redirect' => $redirectUrl]);
+            }
         
-        // Cek jika user adalah admin
-        if ($this->isAdmin($user)) {
             return $next($request);
+        } catch (\Exception $e) {
+            \Log::error('AdminMiddleware Error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            // Jika error, redirect ke login
+            return redirect()->route('login');
         }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Forbidden. Admin access required.'
-        ], 403);
-    }
-
-    private function isAdmin($user)
-    {
-        // Cek di tabel admin berdasarkan email atau username
-        return Admin::where('username', $user->email)
-                    ->orWhere('username', $user->userName)
-                    ->exists();
     }
 }
