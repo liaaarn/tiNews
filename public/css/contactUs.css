@@ -1,0 +1,119 @@
+html,
+body {
+    min-height: 90%;
+    margin: 0;
+    background: linear-gradient(
+            rgba(255, 255, 255, 0.96),
+            rgba(255, 255, 255, 0.96)
+        ),
+        url("../images/bg.jpg") no-repeat center center;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+    color: #000;
+}
+
+.topbar {
+    background-color: #ccc;
+    height: 20px;
+}
+
+header {
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+header h1 {
+    font-family: "Times New Roman", serif;
+    font-size: 38px;
+    margin: 30px 0 20px;
+}
+
+nav {
+    background-color: #000;
+    width: 100%;
+    padding: 6px 0;
+}
+
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+}
+
+nav li {
+    display: inline-block;
+}
+
+nav a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+}
+
+nav a:hover,
+nav a.active {
+    color: #00c4cc;
+}
+
+.line {
+    border-top: 1px solid #000;
+    margin: 8px 0;
+}
+
+/* WRAPPER */
+.contact-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 50px 0;
+}
+
+/* BOX NAVY */
+.contact-box {
+    background-color: #172238;
+    width: 60%;
+    padding: 40px;
+    border-radius: 12px;
+    color: white;
+}
+
+/* TITLE */
+.contact-title {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+}
+
+/* INFO ITEMS */
+.contact-info .item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.icon {
+    margin-right: 15px;
+    font-size: 24px;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+
+    background: white;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #000;
+    text-align: left;
+    border-top: 1px solid #000;
+}

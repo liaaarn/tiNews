@@ -1,0 +1,106 @@
+html,
+body {
+    min-height: 90%;
+    margin: 0;
+    background: linear-gradient(
+            rgba(255, 255, 255, 0.96),
+            rgba(255, 255, 255, 0.96)
+        ),
+        url("../images/bg.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+body {
+    font-family: Arial, sans-serif, Baskervville SC;
+    margin: 20px;
+    text-align: center;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    font-size: 38px;
+    text-transform: uppercase;
+    font-family: Baskervville SC;
+    margin-top: 30px;
+}
+
+header .left,
+header .right {
+    font-size: 24px;
+    font-transform: uppercase;
+    font-family: Baskervville SC;
+    text-align: left;
+    margin-top: 30px;
+}
+
+.line {
+    border-top: 1px solid #000;
+    margin: 8px 0;
+}
+
+main {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: left;
+}
+
+.content {
+    max-width: 600px;
+    width: 100%;
+}
+
+main h2 {
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    margin-top: 90px;
+}
+
+main p {
+    font-size: 18px;
+    margin: 5px 0 20px;
+    line-height: 1.6;
+}
+
+a {
+    margin-top: 20px;
+    margin-bottom: 90px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    font-weight: bold;
+    color: black;
+    font-size: 16px;
+}
+
+.btn span {
+    margin-left: 5px;
+    font-size: 18px;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+
+    background: rgb(0, 0, 0);
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #ffffff;
+    text-align: left;
+    border-top: 1px solid #000;
+}
